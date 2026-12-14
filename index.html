@@ -48,6 +48,8 @@ body.nativity #sub,body.nativity #count{text-shadow:0 2px 14px rgba(0,0,0,.85)}
 body.paused .eq i{animation-play-state:paused}
 #tip{position:fixed;bottom:18px;width:100%;text-align:center;color:rgba(214,224,245,.55);font-size:14px;font-style:italic;pointer-events:none}
 @media (max-width:1000px){#tip{display:none}}
+@media (max-width:560px){#bar{left:8px;right:8px;bottom:10px;justify-content:center;gap:6px;flex-wrap:nowrap}.btn{font-size:14px;padding:6px 11px;white-space:nowrap}
+  #now{left:50%;transform:translateX(-50%);bottom:54px;font-size:14px;padding:5px 12px 5px 10px}#playlist{right:8px;left:8px;width:auto;bottom:54px}}
 .overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:10}
 #start{background:radial-gradient(ellipse at center,rgba(10,18,40,.55),rgba(2,4,12,.92));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer;transition:opacity .9s}
 #start.out{opacity:0;pointer-events:none}
@@ -302,7 +304,7 @@ const NI=new Image();NI.onload=()=>fit();NI.src='assets/nativity.webp';
 const NP=(u,v)=>[NT.ox+u*NT.iw*NT.s,NT.oy+v*NT.ih*NT.s];
 function buildNativity(){nat=null;NT=null;if(!NI.complete||!NI.naturalWidth)return;
   const iw=NI.naturalWidth,ih=NI.naturalHeight,portrait=H/W>.9;let s,ox,oy;
-  if(portrait){s=W*1.6/iw;ox=W/2-.54*iw*s;oy=H-ih*s}
+  if(portrait){s=Math.max(W*1.6/iw,H*.62/ih);ox=W/2-.54*iw*s;oy=H-ih*s}
   else{s=Math.max(W/iw,H/ih);ox=Math.min(0,Math.max(W-iw*s,W/2-.52*iw*s));oy=(H-ih*s)*.35}
   NT={s,ox,oy,iw,ih};nat=document.createElement('canvas');nat.width=W;nat.height=H;const g=nat.getContext('2d');
   const sk=g.createLinearGradient(0,0,0,Math.max(1,oy));sk.addColorStop(0,'#030818');sk.addColorStop(1,'#0c173d');g.fillStyle=sk;g.fillRect(0,0,W,Math.max(0,oy)+2);
