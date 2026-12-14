@@ -449,9 +449,9 @@ function drawStory(t){
   for(const st of stars){const a=Math.pow(Math.max(0,Math.sin(t*1.1+st.p*3)),6);if(a<.05)continue;const sx=st.x*W,sy=st.y*H*.8,r=st.r*3*a+1;
     x.strokeStyle=`rgba(255,250,235,${a*.9})`;x.lineWidth=1;x.beginPath();x.moveTo(sx-r,sy);x.lineTo(sx+r,sy);x.moveTo(sx,sy-r);x.lineTo(sx,sy+r);x.stroke()}
   x.globalCompositeOperation='source-over';
-  const scy=top-Hs*(portrait?.75:.62),scx=cx+par.x*W*.012,pS=eo(seg(0,4)),stx=scx+(W*.6)*(1-pS),sty=scy-H*.25*Math.sin(Math.PI*(1-pS)*.5)*(1-pS);
+  const scy=top-Hs*(portrait?.75:.3),scx=cx+par.x*W*.012,pS=eo(seg(0,4)),stx=scx+(W*.6)*(1-pS),sty=scy-H*.25*Math.sin(Math.PI*(1-pS)*.5)*(1-pS);
   if(pS<1&&openedAt!==null&&Math.random()<.7)burst(stx,sty,2,['#fff6e0','#ffe9b0'],.6);
-  bethlehemStar(stx,sty,Hs*.48*(.35+.65*pS),t);
+  bethlehemStar(stx,sty,Hs*(portrait?.48:.38)*(.35+.65*pS),t);
   layer('mountains',.3);layer('village',.55);layer('ground',.8);
   // beam of light and the warm pool around the stable
   const lit=eo(seg(3,5.5)),ba=(.05+.025*Math.sin(t*.7)+starPulse*.05)*lit;x.globalCompositeOperation='lighter';
