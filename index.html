@@ -110,7 +110,7 @@ const SONGS=[
   m:'E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 E5:1 D5:1 D5:1 E5:1 D5:2 G5:2 '+
     'E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 G5:1 G5:1 F5:1 D5:1 C5:4',
   bars:'C C C C F C D7 G7 C C C C F C G7 C'},
- {id:'silent-night',name:'Silent Night',meter:6,beat:.3,pick:0,style:'arp',long:2,tr:0,gap:4,
+ {id:'silent-night',name:'Silent Night',meter:6,beat:.42,soft:.8,pick:0,style:'arp',long:2,tr:0,gap:4,
   m:'G4:1.5 A4:.5 G4:1 E4:3 G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 B4:3 C5:2 C5:1 G4:3 A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3 '+
     'A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 F5:1.5 D5:.5 B4:1 C5:3 E5:3 C5:1.5 G4:.5 E4:1 G4:1.5 F4:.5 D4:1 C4:6',
   bars:'C C G7 C F C F C G7 C G7 C'},
@@ -464,7 +464,7 @@ const midiOf=n=>PC[n[0]]+(n[1]==='#'?1:0)+12*(+n[n.length-1]+1), hz=m=>440*Math.
 function initAudio(){
   ac=new(window.AudioContext||window.webkitAudioContext)();
   const comp=ac.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;comp.connect(ac.destination);
-  out=ac.createGain();out.gain.value=.9;out.connect(comp);
+  out=ac.createGain();out.gain.value=.5;out.connect(comp);
   rev=ac.createConvolver();const len=ac.sampleRate*2.8|0,ib=ac.createBuffer(2,len,ac.sampleRate);
   for(let ch=0;ch<2;ch++){const d=ib.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,4)}
   rev.buffer=ib;const rg=ac.createGain();rg.gain.value=.35;rev.connect(rg);rg.connect(comp);
@@ -495,13 +495,13 @@ function arrange(S,pass){
   const chordAt=b=>chords[Math.min(chords.length-1,Math.floor((b-P)/M))];
   let b=0;
   for(const tok of S.m.split(' ')){const[n,du]=tok.split(':'),dur=+du;
-    if(n!=='R'){const m=midiOf(n)+tr,v=Math.min(1,.62+(m-62)*.008+(dur>=S.long?.06:0)+rnd());
+    if(n!=='R'){const m=midiOf(n)+tr,v=Math.min(1,(.5+(m-62)*.006+(dur>=S.long?.04:0)+rnd())*(S.soft||1));
       ev.push({b,m,d:dur*1.05,v,k:'n'});
       if(pass%2)ev.push({b,m:m-12,d:dur,v:v*.45});
       if(dur>=S.long&&b>=P){const ch=chordAt(b);for(let h=m-3;h>=m-9;h--)if(h>=57&&ch.iv.some(iv=>(ch.r+iv)%12===h%12)){ev.push({b:b+.02,m:h,d:dur,v:v*.5});break}}}
     b+=dur}
   chords.forEach((ch,bi)=>{const s=P+bi*M,low=inRange(ch.r,40),mid=ch.iv.map(iv=>inRange((ch.r+iv)%12,53)),th=low+12+ch.iv[1],
-    L=(o,m,d,v,beat)=>ev.push({b:s+o,m,d,v:v+rnd(),k:beat?'b':0});
+    L=(o,m,d,v,beat)=>ev.push({b:s+o,m,d,v:(v+rnd())*(S.soft||1),k:beat?'b':0});
     if(S.style==='stride'){
       const hold=M===3?2.6:1.8;L(0,low,hold,.5,1);L(0,low+12,hold,.3);
       for(const o of M===3?[1,2]:[1,3])mid.forEach(m=>L(o,m,.7,.2));
