@@ -50,7 +50,7 @@ body.nativity #sub,body.nativity #count{text-shadow:0 2px 14px rgba(0,0,0,.85)}
 body.paused .eq i{animation-play-state:paused}
 #tip{position:fixed;bottom:18px;width:100%;text-align:center;color:rgba(214,224,245,.55);font-size:14px;font-style:italic;pointer-events:none}
 @media (max-width:1000px){#tip{display:none}}
-@media (max-width:560px){#bar{left:8px;right:8px;bottom:10px;justify-content:center;gap:6px;flex-wrap:nowrap}.btn{font-size:14px;padding:6px 11px;white-space:nowrap}
+@media (max-width:560px){#bar .lb{display:none}#bar .btn{min-width:38px}#bar{left:8px;right:8px;bottom:10px;justify-content:center;gap:6px;flex-wrap:nowrap}.btn{font-size:14px;padding:6px 11px;white-space:nowrap}
   #now{left:50%;transform:translateX(-50%);bottom:54px;font-size:14px;padding:5px 12px 5px 10px}#playlist{right:8px;left:8px;width:auto;bottom:54px}}
 .overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:10}
 #start{background:radial-gradient(ellipse at center,rgba(10,18,40,.55),rgba(2,4,12,.92));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer;transition:opacity .9s}
@@ -130,10 +130,10 @@ body.msgopen #sub,body.msgopen #from,body.msgopen .divider,body.msgopen #count{o
 <canvas id="c"></canvas><div id="vig"></div>
 <div id="ui"><h1 id="title"></h1><div id="sub"></div><div id="from"></div><div class="divider">✦ ❄ ✦</div><div id="count"></div><div id="err"></div></div>
 <div id="bar">
-  <button class="btn glass" id="msgBtn">✉ Message</button>
-  <button class="btn glass" id="sceneBtn">✦ Scene</button>
-  <button class="btn glass" id="songsBtn">♪ Playlist</button>
-  <button class="btn glass" id="mute">❚❚ Pause</button>
+  <button class="btn glass" id="msgBtn">✉<span class="lb"> Message</span></button>
+  <button class="btn glass" id="sceneBtn">✦<span class="lb"> Scene</span></button>
+  <button class="btn glass" id="songsBtn">♪<span class="lb"> Playlist</span></button>
+  <button class="btn glass" id="mute">❚❚<span class="lb"> Pause</span></button>
   <button class="btn gold" id="makeBtn">✦ Create yours</button>
 </div>
 <div id="playlist" class="glass"><div class="hd">Carols</div></div>
@@ -591,7 +591,7 @@ SONGS.forEach((s,i)=>{const d=document.createElement('div');d.className='song';d
   const o=document.createElement('option');o.value=s.id;o.textContent=s.name;$('fSong').appendChild(o)});
 function showSong(i){[...pl.querySelectorAll('.song')].forEach((d,j)=>d.classList.toggle('on',j===i));$('nowName').textContent=SONGS[i].name;$('now').classList.add('show')}
 $('songsBtn').onclick=()=>pl.classList.toggle('open');
-function toggle(){if(!ac)return;if(ac.state==='running'){ac.suspend();$('mute').textContent='▶ Play';document.body.classList.add('paused')}else{ac.resume();$('mute').textContent='❚❚ Pause';document.body.classList.remove('paused')}}
+function toggle(){if(!ac)return;if(ac.state==='running'){ac.suspend();$('mute').innerHTML='▶<span class="lb"> Play</span>';document.body.classList.add('paused')}else{ac.resume();$('mute').innerHTML='❚❚<span class="lb"> Pause</span>';document.body.classList.remove('paused')}}
 $('mute').onclick=()=>{toggle();$('mute').blur()};
 
 const PENT=[79,76,74,71,69,67,64,62];
