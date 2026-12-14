@@ -76,6 +76,12 @@ body.paused .eq i{animation-play-state:paused}
 #make input,#make textarea,#make select{width:100%;box-sizing:border-box;background:rgba(3,6,18,.7);border:1px solid rgba(160,176,210,.3);color:#fff;border-radius:12px;padding:10px 12px;font:inherit;font-size:17px;outline:none;transition:border-color .2s}
 #make input:focus,#make textarea:focus,#make select:focus{border-color:var(--gold)}
 #make textarea{height:70px;resize:none}
+#make .card{max-height:92vh;overflow:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:rgba(3,6,18,.6);border:1px solid rgba(160,176,210,.3);color:#dfe6f6;border-radius:999px;padding:5px 12px;font:inherit;font-size:15px;cursor:pointer;transition:border-color .2s,color .2s}
+.chip:hover{border-color:rgba(246,211,138,.6)}.chip.on{border-color:#f6d38a;color:#f6d38a;background:rgba(246,211,138,.12)}
+.sugg{flex-direction:column;margin-top:8px}.sugg .chip{text-align:left;border-radius:12px;padding:8px 12px;font-style:italic;font-size:15px;line-height:1.35}
+.sugg .chip.more{align-self:flex-start;font-style:normal;border-radius:999px;padding:5px 12px;color:#f6d38a}
 #make .row{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
 </style></head><body>
 <canvas id="c"></canvas><div id="vig"></div>
@@ -97,7 +103,9 @@ body.paused .eq i{animation-play-state:paused}
   <h2>Make your own card</h2>
   <label>To<input id="fTo" maxlength="40" placeholder="Their name"></label>
   <label>From<input id="fFrom" maxlength="40" placeholder="Your name"></label>
-  <label>Message (optional)<textarea id="fMsg" maxlength="140" placeholder="Wishing you a cosy Christmas…"></textarea></label>
+  <label>Who is it for?</label><div class="chips" id="relChips"></div>
+  <label>Message (optional)<textarea id="fMsg" maxlength="140" placeholder="Write your own, or tap a suggestion below…"></textarea></label>
+  <div class="chips sugg" id="msgSugg"></div>
   <label>Scene<select id="fScene"><option value="story">Storybook nativity</option><option value="nativity">Nativity painting</option><option value="tree">Christmas tree</option></select></label>
   <label>First song<select id="fSong"></select></label>
   <label>Played by<select id="fInst"><option value="piano">Piano</option><option value="band">Brass band</option></select></label>
@@ -597,6 +605,64 @@ function link(){const p=new URLSearchParams();for(const[k,id]of[['to','fTo'],['f
   p.set('song',$('fSong').value);p.set('scene',$('fScene').value);if($('fInst').value==='band')p.set('inst','band');return location.href.split(/[?#]/)[0]+'?'+p.toString()}
 const upd=()=>{$('fLink').value=link();$('copy').textContent='Copy link'};
 ['fTo','fFrom','fMsg','fSong','fScene','fInst'].forEach(id=>$(id).addEventListener('input',upd));
+/* ---------- create yours: who it's for + suggested messages ---------- */
+const REL={
+ anyone:{l:'Anyone',to:'',m:['May the peace of that holy night fill your home, and the light of the star guide you into a joyful New Year.',
+   'Wishing you the joy of Christmas, the hope of the season and blessings all year long.','Peace on earth, goodwill to all, and a very merry Christmas to you!',
+   'May your days be merry and bright, and your New Year full of good things.']},
+ mom:{l:'Mom',to:'Mom',m:['Mom, thank you for every hug, every meal and every prayer. Christmas feels like home because of you. I love you!',
+   "To the heart of our family: may your Christmas be as warm and full of love as the one you've always given us.",
+   "Merry Christmas, Mom! Thank you for making every December magical. Now it's your turn to be spoiled.",
+   'Every good thing in me started with you. Merry Christmas, Mom, and a joyful New Year.']},
+ dad:{l:'Dad',to:'Dad',m:['Dad, thanks for every lesson, every laugh and every lift home. Merry Christmas to the best man I know!',
+   "Wishing you a Christmas full of rest, good food and the best seat on the couch. You've earned it, Dad!",
+   'Merry Christmas, Dad. Your strength and kindness light up our home. Love you always.',
+   "To my first hero: may this Christmas bring you as much joy as you've brought me. Merry Christmas, Dad!"]},
+ wife:{l:'Wife',to:'',m:['Merry Christmas, my love. Every day with you feels like a gift I get to unwrap again and again.',
+   'You are my favourite part of every Christmas, and of every ordinary day too. I love you!',
+   'To my wife, my home, my everything: thank you for this beautiful year. Merry Christmas!',
+   'All I want for Christmas is already here: you. Merry Christmas, my love.']},
+ husband:{l:'Husband',to:'',m:['Merry Christmas, my love. Thank you for being my safe place and my favourite person.',
+   'To my husband: you make every Christmas warmer and every year brighter. I love you!',
+   'All I want for Christmas is already here: you. Merry Christmas, my love.']},
+ partner:{l:'Partner',to:'',m:["Merry Christmas to my favourite person! Here's to many more Decembers together.",
+   'You light up my world brighter than any Christmas tree. Love you!','Under the mistletoe or anywhere else, my favourite place is next to you. Merry Christmas!']},
+ brother:{l:'Brother',to:'',m:['Merry Christmas, bro! Thanks for always having my back, even when we fight over the last cookie.',
+   'Partner in crime since day one. Wishing you a Christmas full of fun and a New Year full of wins!',
+   'Brother, you make every Christmas louder and better. Have an amazing one!']},
+ sister:{l:'Sister',to:'',m:['Merry Christmas, sis! My first best friend and forever partner in mischief. Love you lots!',
+   'Wishing my wonderful sister a Christmas full of sparkle, laughter and everything you love.',
+   'Sis, you make life brighter all year round. Have the cosiest, happiest Christmas!']},
+ kids:{l:'Son / Daughter',to:'',m:['Merry Christmas, sweetheart! You make every day magical. Love you to the moon and back.',
+   'To my wonderful child: may your Christmas be full of wonder, giggles and surprises!',
+   "I'm so proud of you. Have the merriest Christmas and an amazing year ahead!"]},
+ grand:{l:'Grandparents',to:'',m:['Merry Christmas! Thank you for all the stories, the love and the best Christmas treats in the world.',
+   'Wishing you a peaceful, joyful Christmas. You make our family stronger and happier. Love you!',
+   'Your love is the best gift our family has ever had. Merry Christmas and a blessed New Year!']},
+ family:{l:'Family',to:'Family',m:['Wishing all of you a Christmas full of love, laughter and good food. Merry Christmas, family!',
+   "However far apart we are, you're always in my heart. Merry Christmas to my wonderful family!",
+   'Here to more noisy dinners, silly games and big hugs. Merry Christmas, everyone!']},
+ friend:{l:'Friend',to:'',m:['Merry Christmas, friend! Thanks for the laughs, the chats and putting up with me all year.',
+   'Friends like you are the real gifts. Wishing you a Christmas full of joy and a brilliant New Year!',
+   'Cheers to another year of adventures together. Have a merry, cosy Christmas!',
+   'May your Christmas be merry, your snacks be endless and your New Year be awesome!']},
+ colleague:{l:'Colleague',to:'',m:['Thanks for being an awesome teammate this year. Wishing you a restful Christmas and a great New Year!',
+   "Here's to a Christmas with zero bugs and a New Year full of wins. Merry Christmas!",
+   "It's been a pleasure working with you. Merry Christmas and all the best for the year ahead!"]},
+ boss:{l:'Boss',to:'',m:['Thank you for your support and guidance this year. Wishing you a joyful Christmas and a great New Year!',
+   'Merry Christmas! Thanks for leading us through a big year. Enjoy a well-earned break.']},
+ teacher:{l:'Teacher',to:'',m:['Thank you for your patience and kindness this year. Wishing you a merry Christmas and a restful break!',
+   "Thank you for everything you've taught me. Have a wonderful Christmas!"]}};
+let relKey='anyone',relShift=0;
+function renderRel(){const box=$('relChips');box.innerHTML='';
+  for(const[k,r]of Object.entries(REL)){const b=document.createElement('button');b.type='button';b.className='chip'+(k===relKey?' on':'');b.textContent=r.l;
+    b.onclick=()=>{const prev=REL[relKey].to;relKey=k;relShift=0;const to=$('fTo');if(r.to&&(!to.value.trim()||to.value.trim()===prev))to.value=r.to;else if(!r.to&&to.value.trim()===prev)to.value='';
+      renderRel();renderSugg();upd()};box.appendChild(b)}}
+function renderSugg(){const box=$('msgSugg'),list=REL[relKey].m;box.innerHTML='';
+  const n=Math.min(3,list.length);for(let i=0;i<n;i++){const m=list[(relShift+i)%list.length],b=document.createElement('button');b.type='button';b.className='chip';b.textContent='“'+m+'”';
+    b.onclick=()=>{$('fMsg').value=m;[...box.querySelectorAll('.chip')].forEach(c=>c.classList.toggle('on',c===b));upd()};box.appendChild(b)}
+  if(list.length>3){const more=document.createElement('button');more.type='button';more.className='chip more';more.textContent='↻ More ideas';more.onclick=()=>{relShift=(relShift+3)%list.length;renderSugg()};box.appendChild(more)}}
+renderRel();renderSugg();
 $('makeBtn').onclick=()=>{mk.style.display='flex';$('fScene').value=SCENE;$('fInst').value=INST;upd();$('fTo').focus()};
 $('closeMake').onclick=()=>mk.style.display='none';
 mk.onclick=e=>{if(e.target===mk)mk.style.display='none'};
