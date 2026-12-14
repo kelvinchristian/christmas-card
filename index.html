@@ -337,82 +337,98 @@ function drawNativity(t){
   x.globalCompositeOperation='source-over';
   weather(t)}
 /* ---------- storybook scene: built from the cut-out nativity sprites ---------- */
-const SPR={};['angel','baubles','boy','camel','holly','holyfamily','kings','kneeler','mound','pine1','pine2','sheep1','sheep2','shepherd','stable','star','village']
-  .forEach(n=>{const im=new Image();im.onload=()=>{if(SCENE==='story')buildStory()};im.src='assets/story/'+n+'.webp';SPR[n]=im});
+const SPR={};['angel','boy','camel','holly','holyfamily','kings','kneeler','mound','pine1','pine2','sheep1','sheep2','shepherd','stable','village']
+  .forEach(n=>{const im=new Image();im.onload=()=>{storyBg=null};im.src='assets/story/'+n+'.webp';SPR[n]=im});
 const ok=n=>SPR[n].complete&&SPR[n].naturalWidth>0;
-let storyBg=null,SL=null,openedAt=null;const hops={};
-// draw a sprite by its bottom-centre point, at a given height
+let storyBg=null,SL=null,openedAt=null,storyHits=[];const hops={},looks={};
+// a figure re-lit for the night scene: facing the stable, moonlit blue, warm rim on the side the manger light comes from
+function look(n,flip,warm){const key=n+flip+warm;if(looks[key])return looks[key];if(!ok(n))return null;
+  const im=SPR[n],w=im.naturalWidth,h=im.naturalHeight,cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');
+  if(flip){g.translate(w,0);g.scale(-1,1)}g.drawImage(im,0,0);g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';
+  if(warm!=='none'){g.fillStyle='rgba(28,46,115,.3)';g.fillRect(0,0,w,h)}
+  if(warm==='l'||warm==='r'){const gr=g.createLinearGradient(warm==='r'?w:0,0,warm==='r'?0:w,0);gr.addColorStop(0,'rgba(255,175,85,.38)');gr.addColorStop(.5,'rgba(255,175,85,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)}
+  return looks[key]=cv}
+// draw a figure by its bottom-centre point at a given height, with a soft shadow on the snow
+function fig(n,px,base,h,o={}){const cv=look(n,!!o.flip,o.warm||'');if(!cv)return null;const w=h*cv.width/cv.height;
+  if(o.shadow!==false){x.fillStyle=`rgba(8,16,44,${.32*(o.alpha??1)})`;x.beginPath();x.ellipse(px,base-h*.01,w*.42,h*.045,0,0,7);x.fill()}
+  x.save();x.globalAlpha=o.alpha??1;x.translate(px,base-(o.lift||0));if(o.rot)x.rotate(o.rot);x.drawImage(cv,-w/2,-h,w,h);x.restore();return{x:px-w/2,y:base-h-(o.lift||0),w,h}}
 function spr(g,n,px,base,h,o={}){if(!ok(n))return null;const im=SPR[n],w=h*im.naturalWidth/im.naturalHeight;g.save();g.globalAlpha=o.alpha??1;g.translate(px,base);
-  if(o.rot)g.rotate(o.rot);if(o.flip)g.scale(-1,1);g.drawImage(im,-w/2,-h,w,h);g.restore();return{x:px-w/2,y:base-h,w,h}}
+  if(o.flip)g.scale(-1,1);g.drawImage(im,-w/2,-h,w,h);g.restore();return{x:px-w/2,y:base-h,w,h}}
+// a star of Bethlehem drawn from scratch: long vertical beam, cross rays, fine diagonals, white-hot core
+function bethlehemStar(px,py,R,t){x.save();x.globalCompositeOperation='lighter';const tw=1+starPulse*.18+.04*Math.sin(t*2.3);
+  let g=x.createRadialGradient(px,py,0,px,py,R*1.3);g.addColorStop(0,'rgba(255,236,190,.55)');g.addColorStop(.3,'rgba(255,214,140,.18)');g.addColorStop(1,'rgba(255,214,140,0)');
+  x.fillStyle=g;x.fillRect(px-R*1.3,py-R*1.3,R*2.6,R*2.6);
+  const ray=(ang,len,wid,a)=>{x.save();x.translate(px,py);x.rotate(ang);const rg=x.createLinearGradient(0,0,0,len);rg.addColorStop(0,`rgba(255,250,235,${a})`);rg.addColorStop(.25,`rgba(255,220,150,${a*.6})`);rg.addColorStop(1,'rgba(255,210,140,0)');
+    x.fillStyle=rg;x.beginPath();x.moveTo(-wid,0);x.quadraticCurveTo(-wid*.15,len*.5,0,len);x.quadraticCurveTo(wid*.15,len*.5,wid,0);x.fill();x.restore()};
+  ray(0,R*1.9*tw,R*.07,.95);ray(Math.PI,R*1.05*tw,R*.07,.9);ray(Math.PI/2,R*1.0*tw,R*.06,.85);ray(-Math.PI/2,R*1.0*tw,R*.06,.85);
+  for(let i=0;i<4;i++)ray(Math.PI/4+i*Math.PI/2+Math.sin(t*.4)*.03,R*.48*tw,R*.035,.6);
+  for(let i=0;i<16;i++)ray(i*Math.PI/8+t*.05,R*(.28+.12*Math.sin(t*1.7+i*1.3)),R*.012,.35);
+  g=x.createRadialGradient(px,py,0,px,py,R*.16);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.5,'rgba(255,248,220,.8)');g.addColorStop(1,'rgba(255,230,170,0)');
+  x.fillStyle=g;x.beginPath();x.arc(px,py,R*.16,0,7);x.fill();x.restore()}
 function buildStory(){
-  const portrait=H/W>.9,Ws=Math.min(W*(portrait?.8:.42),H*.42*592/392),Hs=Ws*392/592,gy=H*.9;
-  SL={portrait,Ws,Hs,gy,sx:cx,top:gy-Hs*.97,L:cx-Ws/2,R:cx+Ws/2};
+  const portrait=H/W>.9,Hs=portrait?W*.8/1.51:Math.min(H*.4,W*.229),Ws=Hs*1.51,gy=H*.9;
+  SL={portrait,Ws,Hs,gy,top:gy-Hs*.97,L:cx-Ws/2,R:cx+Ws/2};
   storyBg=document.createElement('canvas');storyBg.width=W;storyBg.height=H;const g=storyBg.getContext('2d');
-  // moonlit mountains + rolling hills
   const my=px=>H*.64-H*(.06*Math.sin(px/W*6+1)+.035*Math.sin(px/W*13+2)+.012*Math.sin(px/W*31));
   let gr=g.createLinearGradient(0,H*.5,0,H*.8);gr.addColorStop(0,'#9db0dc');gr.addColorStop(.4,'#4d64a0');gr.addColorStop(1,'#1d2d5c');
   g.fillStyle=gr;g.beginPath();g.moveTo(0,H);for(let px=0;px<=W+8;px+=8)g.lineTo(px,my(px));g.lineTo(W,H);g.fill();
-  const hy=px=>H*.75-H*(.025*Math.sin(px/W*5+4)+.015*Math.sin(px/W*11+1));
+  const hy=px=>H*.76-H*(.03*Math.sin(px/W*5+4)+.018*Math.sin(px/W*11+1));
   gr=g.createLinearGradient(0,H*.68,0,H*.9);gr.addColorStop(0,'#7d93c6');gr.addColorStop(1,'#2e4378');
   g.fillStyle=gr;g.beginPath();g.moveTo(0,H);for(let px=0;px<=W+8;px+=8)g.lineTo(px,hy(px));g.lineTo(W,H);g.fill();
-  // Bethlehem on the hills, either side
-  const vh=Hs*(portrait?.42:.5);
-  g.globalAlpha=.92;spr(g,'village',W*.2,hy(W*.2)+vh*.08,vh);g.save();g.translate(W,0);g.scale(-1,1);spr(g,'village',W*.2,hy(W*.8)+vh*.08,vh);g.restore();g.globalAlpha=1;
-  // soft night haze to push the village back
-  g.fillStyle='rgba(20,34,80,.22)';g.fillRect(0,H*.55,W,H*.3);
-  // pines along the horizon
-  for(let i=0;i<9;i++){const u=seeded(i+70),px=u*W;if(Math.abs(px-cx)<Ws*.6)continue;const h=Hs*(.35+seeded(i+33)*.3);spr(g,i%2?'pine1':'pine2',px,hy(px)+h*.25,h,{alpha:.9})}
+  // Bethlehem: the whole town on the left hill, just its right-hand houses, smaller and further off, on the right
+  if(ok('village')){const im=SPR.village,iw=im.naturalWidth,ih=im.naturalHeight,vh=Hs*(portrait?.42:.5);
+    g.globalAlpha=.92;g.drawImage(im,W*.2-vh*iw/ih/2,hy(W*.2)-vh*.9,vh*iw/ih,vh);
+    const sx=iw*.55,sw=iw-sx,vh2=vh*.72;g.globalAlpha=.8;g.drawImage(im,sx,0,sw,ih,W*.84-vh2*sw/ih/2,hy(W*.84)-vh2*.9,vh2*sw/ih,vh2);g.globalAlpha=1}
+  g.fillStyle='rgba(20,34,80,.24)';g.fillRect(0,H*.55,W,H*.35);
+  for(let i=0;i<11;i++){const px=seeded(i+70)*W;if(Math.abs(px-cx)<Ws*.7)continue;const h=Hs*(.3+seeded(i+33)*.3);spr(g,i%2?'pine1':'pine2',px,hy(px)+h*.25,h,{alpha:.85})}
 }
-const hopY=(id,t)=>{const s=hops[id];if(s===undefined)return 0;const p=(t-s)/.5;if(p>=1){delete hops[id];return 0}return -Math.sin(Math.PI*p)*SL.Hs*.09};
-let storyHits=[];
+const hopY=(id,t)=>{const s=hops[id];if(s===undefined)return 0;const p=(t-s)/.5;if(p>=1){delete hops[id];return 0}return Math.sin(Math.PI*p)*SL.Hs*.09};
 function drawStory(t){
   if(!SL||!storyBg)buildStory();
   const {Ws,Hs,gy,L,R,top,portrait}=SL;storyHits=[];
   x.fillStyle=sky;x.fillRect(0,0,W,H);
   x.fillStyle='#fff';for(const s of stars){x.globalAlpha=.35+.5*Math.sin(t*1.3+s.p)**2;x.fillRect(s.x*W,s.y*H,s.r,s.r)}
   x.globalAlpha=.45+.15*Math.sin(t*.25);x.globalCompositeOperation='lighter';x.drawImage(aur,Math.sin(t*.05)*W*.04-W*.06,0,W*1.12,H);x.globalCompositeOperation='source-over';x.globalAlpha=1;
-  // the star of Bethlehem, its halo and a beam down to the manger
-  const sh=Hs*.5,sy=top-Hs*.05,scy=sy-sh*.5;
-  x.globalCompositeOperation='lighter';
-  const hg=x.createRadialGradient(cx,scy,0,cx,scy,sh*1.6);hg.addColorStop(0,`rgba(255,235,180,${.35+starPulse*.35})`);hg.addColorStop(1,'rgba(255,235,180,0)');x.fillStyle=hg;x.fillRect(cx-sh*1.6,scy-sh*1.6,sh*3.2,sh*3.2);
-  const ba=.06+.03*Math.sin(t*.7)+starPulse*.05,bg=x.createLinearGradient(0,scy,0,gy);bg.addColorStop(0,`rgba(255,230,160,${ba})`);bg.addColorStop(1,'rgba(255,230,160,0)');
-  x.fillStyle=bg;x.beginPath();x.moveTo(cx-sh*.03,scy);x.lineTo(cx+sh*.03,scy);x.lineTo(cx+Ws*.22,gy);x.lineTo(cx-Ws*.22,gy);x.fill();
-  spr(x,'star',cx,sy+sh*.04*Math.sin(t*.8),sh*(1+starPulse*.08),{alpha:.95});x.globalCompositeOperation='source-over';
+  // star + a faint beam down onto the stable
+  const scy=top-Hs*.36;x.globalCompositeOperation='lighter';
+  const ba=.05+.025*Math.sin(t*.7)+starPulse*.05,bg=x.createLinearGradient(0,scy,0,gy);bg.addColorStop(0,`rgba(255,230,160,${ba})`);bg.addColorStop(1,'rgba(255,230,160,0)');
+  x.fillStyle=bg;x.beginPath();x.moveTo(cx-Hs*.01,scy);x.lineTo(cx+Hs*.01,scy);x.lineTo(cx+Ws*.24,gy);x.lineTo(cx-Ws*.24,gy);x.fill();x.globalCompositeOperation='source-over';
+  bethlehemStar(cx,scy,Hs*.42,t);
   x.drawImage(storyBg,0,0);
-  // snowy ground with a warm glow spilling out of the stable
   const gg=x.createLinearGradient(0,gy-Hs*.15,0,H);gg.addColorStop(0,'#eef4ff');gg.addColorStop(1,'#9fb3da');x.fillStyle=gg;
   x.beginPath();x.moveTo(0,gy-Hs*.02);x.quadraticCurveTo(cx,gy-Hs*.16,W,gy-Hs*.02);x.lineTo(W,H);x.lineTo(0,H);x.fill();
-  const wp=x.createRadialGradient(cx,gy-Hs*.05,0,cx,gy-Hs*.05,Ws*.9);wp.addColorStop(0,`rgba(255,190,100,${.34+pulse*.08})`);wp.addColorStop(1,'rgba(255,190,100,0)');
-  x.fillStyle=wp;x.beginPath();x.ellipse(cx,gy-Hs*.05,Ws*.9,Hs*.3,0,0,7);x.fill();
+  const wp=x.createRadialGradient(cx,gy-Hs*.05,0,cx,gy-Hs*.05,Ws*1.05);wp.addColorStop(0,`rgba(255,190,100,${.36+pulse*.08})`);wp.addColorStop(1,'rgba(255,190,100,0)');
+  x.fillStyle=wp;x.beginPath();x.ellipse(cx,gy-Hs*.05,Ws*1.05,Hs*.32,0,0,7);x.fill();
   for(const g of glints){const a=Math.sin(t*2+g.p*3);if(a<.75)continue;const gx=g.x*W,gy2=gy+(H-gy)*(.1+g.y*.8),r=(a-.75)*10;
     x.strokeStyle=`rgba(255,255,255,${(a-.75)*3})`;x.lineWidth=1;x.beginPath();x.moveTo(gx-r,gy2);x.lineTo(gx+r,gy2);x.moveTo(gx,gy2-r);x.lineTo(gx,gy2+r);x.stroke()}
-  // the three kings (and their camel) walk in after the card opens
-  const k=openedAt===null?0:Math.min(1,(t-openedAt)/9),ease=1-Math.pow(1-k,3),walk=(1-ease)*-W*.55,bob=k<1?Math.abs(Math.sin(t*5))*Hs*.02:0;
-  const kh=Hs*(portrait?.8:.95),kw=kh*(SPR.kings.naturalWidth||365)/(SPR.kings.naturalHeight||326),kx=L-kw*.42+walk;
-  const ch=Hs*1.05,camel=spr(x,'camel',kx-kw*.55,gy-Hs*.1-bob*.5+hopY('camel',t),ch);if(camel)storyHits.push(['camel',camel]);
-  // stable, then the holy family inside it, lanterns aglow
-  spr(x,'stable',cx,gy+Hs*.03,Hs);
   const fl=n=>.7+.3*Math.sin(t*9+n)*Math.sin(t*5.3+n*2);
-  const glowAt=(gx,gy2,r,a)=>{const g=x.createRadialGradient(gx,gy2,0,gx,gy2,r);g.addColorStop(0,`rgba(255,185,90,${a})`);g.addColorStop(1,'rgba(255,185,90,0)');x.fillStyle=g;x.fillRect(gx-r,gy2-r,r*2,r*2)};
-  x.globalCompositeOperation='lighter';
+  const glowAt=(gx,gy2,r,a)=>{x.globalCompositeOperation='lighter';const g=x.createRadialGradient(gx,gy2,0,gx,gy2,r);g.addColorStop(0,`rgba(255,185,90,${a})`);g.addColorStop(1,'rgba(255,185,90,0)');x.fillStyle=g;x.fillRect(gx-r,gy2-r,r*2,r*2);x.globalCompositeOperation='source-over'};
+  // the kings and their camel walk in after the card opens; everyone faces the stable
+  const k=openedAt===null?0:Math.min(1,(t-openedAt)/9),walk=(1-(1-Math.pow(1-k,3)))*-W*.6,bob=k<1?Math.abs(Math.sin(t*5))*Hs*.018:0;
+  const cast=[ // [id, sprite, x, base, height, options] — drawn back to front
+    ['camel','camel',L-Hs*.98+walk,gy-Hs*.1,Hs*.8,{flip:1,warm:'r',alpha:.88,lift:bob*.6}],
+    ['sheepB','sheep1',R+Hs*1.12,gy-Hs*.05,Hs*.21,{flip:1,warm:'l',alpha:.9}],
+    ['boy','boy',R+Hs*.58,gy-Hs*.01,Hs*.52,{flip:1,warm:'l'}],
+    ['kings','kings',L-Hs*.42+walk,gy+Hs*.03,Hs*.74,{flip:1,warm:'r',lift:bob}],
+    ['shepherd','shepherd',R+Hs*.26,gy+Hs*.04,Hs*.7,{flip:1,warm:'l'}],
+    ['kneeler','kneeler',R+Hs*.84,gy+Hs*.13,Hs*.52,{flip:1,warm:'l'}],
+    ['sheepA','sheep2',L-Hs*.02,gy+Hs*.15,Hs*.24,{warm:'r'}],
+    ['sheepC','sheep1',R+Hs*.02,gy+Hs*.17,Hs*.25,{flip:1,warm:'l'}]];
+  const drawCast=pred=>cast.filter(pred).forEach(([id,n,px,base,h,o])=>{o.lift=(o.lift||0)+hopY(id,t);const r=fig(n,px,base,h,o);if(r)storyHits.push([id,r])});
+  drawCast(c=>c[3]<gy-Hs*.02);
+  // stable, holy family inside, lanterns aglow
+  spr(x,'stable',cx,gy+Hs*.03,Hs);
   glowAt(L+Ws*.275,top+Hs*.53,Hs*.12,.45*fl(1));glowAt(L+Ws*.738,top+Hs*.53,Hs*.12,.45*fl(2));
-  x.globalCompositeOperation='source-over';
-  const hf=spr(x,'holyfamily',cx+Ws*.02,gy-Hs*.06,Hs*.6);
-  if(hf){x.globalCompositeOperation='lighter';glowAt(hf.x+hf.w*.58,hf.y+hf.h*.58,Hs*.16,.22+.18*pulse);x.globalCompositeOperation='source-over'}
-  const kings=spr(x,'kings',kx,gy+Hs*.05-bob+hopY('kings',t),kh);if(kings)storyHits.push(['kings',kings]);
-  // shepherds and their flock
-  const sx0=R+Hs*.05,flock=[
-    ['shepherd',sx0+Hs*.22,gy+Hs*.02,Hs*.85],['boy',sx0+Hs*.58,gy+Hs*.04,Hs*.66],
-    ['sheep2',L+Ws*.08,gy+Hs*.16,Hs*.3],['kneeler',sx0+Hs*.98,gy+Hs*.06,Hs*.66],
-    ['sheep1',R-Ws*.02,gy+Hs*.18,Hs*.3,{flip:true}],['sheep1',sx0+Hs*1.45,gy+Hs*.1,Hs*.32],['sheep2',sx0+Hs*1.9,gy+Hs*.14,Hs*.3,{flip:true}]];
-  flock.forEach(([n,px,base,h,o],i)=>{const id=n+i,r=spr(x,n,px,base+hopY(id,t)+(n.startsWith('sheep')?Math.sin(t*1.5+i)*Hs*.004:0),h,o);if(r)storyHits.push([id,r])});
-  const kn=flock[3];x.globalCompositeOperation='lighter';glowAt(kn[1]+Hs*.24,kn[2]-Hs*.25,Hs*.1,.4*fl(3));x.globalCompositeOperation='source-over';
-  // the herald angel floats above, sparkles from the trumpet on the beat
-  const ah=Hs*.55,ax=portrait?cx+Ws*.28:R+Hs*.35,ay=top-Hs*.02+Math.sin(t*1.2)*Hs*.035+hopY('angel',t),angel=spr(x,'angel',ax,ay,ah,{rot:Math.sin(t*.8)*.04});
-  if(angel){storyHits.push(['angel',angel]);if(pulse>.97&&noteCount%3===0)burst(angel.x+angel.w*.95,angel.y+angel.h*.38,6,['#ffe9b0','#fff6e0'],1.5)}
-  // foreground snow drifts and holly in the top corners
+  const hf=spr(x,'holyfamily',cx+Ws*.02,gy-Hs*.06,Hs*.6);if(hf)glowAt(hf.x+hf.w*.58,hf.y+hf.h*.58,Hs*.16,.22+.18*pulse);
+  drawCast(c=>c[3]>=gy-Hs*.02);
+  const kn=cast[5];glowAt(kn[2]-Hs*.15,kn[3]-Hs*.2-hopY('kneeler',t),Hs*.1,.4*fl(3));
+  // the herald angel floats beside the star, facing it; sparkles from the trumpet on the beat
+  const ah=Hs*.5,ax=portrait?cx+Ws*.3:R+Hs*.42,ay=top-Hs*.02+Math.sin(t*1.2)*Hs*.035;
+  const angel=fig('angel',ax,ay,ah,{flip:1,warm:'none',shadow:false,rot:-Math.sin(t*.8)*.04,lift:hopY('angel',t)});
+  if(angel){storyHits.push(['angel',angel]);if(pulse>.97&&noteCount%3===0)burst(angel.x+angel.w*.05,angel.y+angel.h*.38,6,['#ffe9b0','#fff6e0'],1.5)}
   const mh=Hs*.32;spr(x,'mound',W*.06,H+mh*.25,mh);spr(x,'mound',W*.94,H+mh*.25,mh,{flip:true});
-  const hh=Math.min(W,H)*.09;spr(x,'holly',hh*.7,hh*.95,hh,{rot:.5});spr(x,'holly',W-hh*.7,hh*.95,hh,{rot:-.5,flip:true});
+  const hh=Math.min(W,H)*.09;x.save();x.translate(hh*.7,hh*.95);x.rotate(.5);spr(x,'holly',0,0,hh);x.restore();
+  x.save();x.translate(W-hh*.7,hh*.95);x.rotate(-.5);spr(x,'holly',0,0,hh,{flip:true});x.restore();
   weather(t)}
 function storyClick(px,py){if(SCENE!=='story')return false;const t=performance.now()/1000;
   for(let i=storyHits.length-1;i>=0;i--){const [id,r]=storyHits[i];if(px>=r.x&&px<=r.x+r.w&&py>=r.y&&py<=r.y+r.h){hops[id]=t;burst(px,py,18,['#ffe9b0','#ffffff']);
