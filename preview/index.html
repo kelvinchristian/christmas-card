@@ -133,6 +133,7 @@ body.msgopen #sub,body.msgopen #from,body.msgopen .divider,body.msgopen #count{o
 <div id="bar">
   <button class="btn glass" id="msgBtn">✉<span class="lb"> Message</span></button>
   <button class="btn glass" id="sceneBtn">✦<span class="lb"> Scene</span></button>
+  <button class="btn glass" id="instBtn"></button>
   <button class="btn glass" id="songsBtn">♪<span class="lb"> Playlist</span></button>
   <button class="btn glass" id="mute">❚❚<span class="lb"> Pause</span></button>
   <button class="btn gold" id="makeBtn">✦ Create yours</button>
@@ -161,6 +162,7 @@ body.msgopen #sub,body.msgopen #from,body.msgopen .divider,body.msgopen #count{o
   <label>Message (optional)<textarea id="fMsg" maxlength="140" placeholder="Wishing you a cosy Christmas…"></textarea></label>
   <label>Scene<select id="fScene"><option value="story">Storybook nativity</option><option value="nativity">Nativity painting</option><option value="tree">Christmas tree</option></select></label>
   <label>First song<select id="fSong"></select></label>
+  <label>Played by<select id="fInst"><option value="piano">Piano</option><option value="band">Brass band</option></select></label>
   <label>Your link<input id="fLink" readonly></label>
   <div class="row"><button class="btn gold" id="copy">Copy link</button><button class="btn glass" id="openLink">Preview</button><button class="btn glass" id="closeMake">Close</button></div>
 </div></div>
@@ -549,7 +551,35 @@ function sleigh(d,t,v){const s=ac.createBufferSource(),hp=ac.createBiquadFilter(
 function chordOf(sym,tr){const r=(PC[sym[0]]+(sym[1]==='#'?1:0)+tr+120)%12,k=sym.slice(1).replace('#','');return{r,iv:k==='m'?[0,3,7]:k==='7'?[0,4,7,10]:[0,4,7]}}
 const inRange=(pc,lo)=>lo+((pc-lo)%12+12)%12;
 // turn a song into piano events: right hand melody (+ a harmony note on long notes, octaves on the 2nd time round), left hand per style
-function arrange(S,pass){
+/* ---------- brass band: synthesised cornet / horn / tuba, hymn-style four-part arrangements (original, not from any band book) ---------- */
+let INST=q.get('inst')==='band'?'band':'piano';
+// a brass note: sawtooth pair through a filter that "blooms" on the attack, gentle vibrato on long notes
+function brass(d,m,t,dur,vel,kind){
+  const f=hz(m),end=t+Math.max(dur,.1),g=ac.createGain(),lp=ac.createBiquadFilter();lp.type='lowpass';lp.Q.value=kind==='tuba'?.6:1.1;
+  const bright=kind==='cornet'?6:kind==='horn'?3.6:2.6,base=Math.max(180,f*1.3),peakF=Math.min(7000,f*bright*(.75+vel*.6));
+  lp.frequency.setValueAtTime(base,t);lp.frequency.linearRampToValueAtTime(peakF,t+.06);lp.frequency.setTargetAtTime(peakF*.7,t+.07,.25);lp.frequency.setTargetAtTime(base,end,.08);
+  const att=kind==='tuba'?.07:.045,peak=.13*vel*(kind==='tuba'?1.35:kind==='horn'?.75:1);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+att);g.gain.setTargetAtTime(peak*.78,t+att,.18);g.gain.setTargetAtTime(0,end,.09);
+  lp.connect(g);g.connect(d);
+  let lfo=null;if(dur>.55){lfo=ac.createOscillator();const lg=ac.createGain();lfo.frequency.value=5.2;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(kind==='tuba'?2:5,t+.45);lfo.connect(lg);lfo.start(t);lfo.stop(end+.4);lfo._g=lg}
+  for(const det of[-5,5]){const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=det;if(lfo)lfo._g.connect(o.detune);o.connect(lp);o.start(t);o.stop(end+.5)}
+}
+function arrangeBand(S,pass){
+  const tr=S.tr??-5,ev=[],chords=S.bars.split(' ').map(s=>chordOf(s,tr)),M=S.meter,P=S.pick,rnd=()=>Math.random()*.06-.03,soft=S.soft||1;
+  const chordAt=b=>chords[Math.max(0,Math.min(chords.length-1,Math.floor((b-P)/M)))],isCT=(ch,h)=>ch.iv.some(iv=>(ch.r+iv)%12===((h%12)+12)%12);
+  let b=0;
+  for(const tok of S.m.split(' ')){const[n,du]=tok.split(':'),dur=+du;
+    if(n!=='R'){const m=midiOf(n)+tr,v=Math.min(1,(.55+(m-64)*.006+rnd())*soft);
+      ev.push({b,m,d:dur*.97,v,k:'n',i:'cornet'});
+      if(pass%2)ev.push({b,m:m-12,d:dur*.97,v:v*.45,i:'horn'});           // second time round: euphonium-ish doubling an octave down
+      if(b>=P){const ch=chordAt(b);let a=m-3;while(a>m-10&&!isCT(ch,a))a--;                 // alto: nearest chord tone below the tune
+        if(a>m-10){ev.push({b,m:a,d:dur*.97,v:v*.62,i:'horn'});let tn=a-3;while(tn>a-10&&!isCT(ch,tn))tn--;  // tenor: next one down
+          if(tn>a-10&&tn>=50)ev.push({b,m:tn,d:dur*.97,v:v*.56,i:'horn'})}}}
+    b+=dur}
+  chords.forEach((ch,bi)=>{const s=P+bi*M,low=inRange(ch.r,36),fifth=inRange((ch.r+7)%12,36);
+    for(const[o,m,d]of M===4?[[0,low,2],[2,fifth,2]]:M===6?[[0,low,3],[3,fifth,3]]:[[0,low,3]])ev.push({b:s+o,m,d:d*.94,v:.52*soft+rnd(),k:'b',i:'tuba'})});
+  ev.sort((p,r)=>p.b-r.b);return{ev,total:b}}
+function arrange(S,pass){if(INST==='band')return arrangeBand(S,pass);
   const tr=S.tr??-5,ev=[],chords=S.bars.split(' ').map(s=>chordOf(s,tr)),M=S.meter,P=S.pick,rnd=()=>Math.random()*.08-.04;
   const chordAt=b=>chords[Math.min(chords.length-1,Math.floor((b-P)/M))];
   let b=0;
@@ -574,13 +604,13 @@ function arrange(S,pass){
   });
   ev.sort((p,r)=>p.b-r.b);return{ev,total:b}}
 // beats → seconds, easing into a ritardando over the last two bars like a player would
-const tAt=(C,b)=>{const R=C.S.meter*2,o=Math.max(0,b-(C.total-R));return C.t0+C.S.beat*(b+.4*o*o/R)};
+const tAt=(C,b)=>{const R=C.S.meter*2,o=Math.max(0,b-(C.total-R));return C.t0+C.S.beat*(C.bm||1)*(b+.4*o*o/R)};
 function startSong(i,t0){const S=SONGS[i],{ev,total}=arrange(S,Math.floor(played/SONGS.length));played++;
-  cur={S,ev,total,t0,k:0};cur.end=tAt(cur,total)+(S.gap||0)*S.beat;evq.push({t:t0,k:'s',i})}
+  cur={S,ev,total,t0,k:0,bm:INST==='band'?1.12:1};cur.end=tAt(cur,total)+(S.gap||0)*S.beat;evq.push({t:t0,k:'s',i})}
 setInterval(()=>{if(!ac||ac.state!=='running')return;const now=ac.currentTime,ahead=now+(document.hidden?1.5:.4);
   if(!cur){startSong(songIdx%SONGS.length,Math.max(nextAt,now+.1));songIdx++}
   while(cur.k<cur.ev.length&&tAt(cur,cur.ev[cur.k].b)<ahead){const e=cur.ev[cur.k++],t0=tAt(cur,e.b),t=Math.max(now,t0+(Math.random()-.5)*.012);
-    piano(bus,e.m,t,tAt(cur,e.b+e.d)-t0,e.v);if(e.k)evq.push({t,k:e.k})}
+    if(e.i)brass(bus,e.m,t,tAt(cur,e.b+e.d)-t0,e.v,e.i);else piano(bus,e.m,t,tAt(cur,e.b+e.d)-t0,e.v);if(e.k)evq.push({t,k:e.k})}
   if(cur.k>=cur.ev.length&&now>cur.end-.5){nextAt=cur.end;cur=null}
   evq.sort((p,r)=>p.t-r.t)},100);
 function playSong(i){if(!ac)return;const now=ac.currentTime,old=bus;old.gain.setTargetAtTime(0,now,.06);setTimeout(()=>old.disconnect(),800);
@@ -592,6 +622,8 @@ SONGS.forEach((s,i)=>{const d=document.createElement('div');d.className='song';d
   const o=document.createElement('option');o.value=s.id;o.textContent=s.name;$('fSong').appendChild(o)});
 function showSong(i){[...pl.querySelectorAll('.song')].forEach((d,j)=>d.classList.toggle('on',j===i));$('nowName').textContent=SONGS[i].name;$('now').classList.add('show')}
 $('songsBtn').onclick=()=>pl.classList.toggle('open');
+const instLabel=()=>{$('instBtn').innerHTML=INST==='band'?'🎹<span class="lb"> Piano</span>':'🎺<span class="lb"> Band</span>'};instLabel();
+$('instBtn').onclick=()=>{INST=INST==='band'?'piano':'band';instLabel();$('instBtn').blur();if(ac&&cur)playSong((songIdx-1+SONGS.length)%SONGS.length)};
 function toggle(){if(!ac)return;if(ac.state==='running'){ac.suspend();$('mute').innerHTML='▶<span class="lb"> Play</span>';document.body.classList.add('paused')}else{ac.resume();$('mute').innerHTML='❚❚<span class="lb"> Pause</span>';document.body.classList.remove('paused')}}
 $('mute').onclick=()=>{toggle();$('mute').blur()};
 
@@ -620,10 +652,10 @@ $('msgBtn').onclick=()=>{showMessage();$('msgBtn').blur()};
 /* ---------- create yours ---------- */
 const mk=$('make');
 function link(){const p=new URLSearchParams();for(const[k,id]of[['to','fTo'],['from','fFrom'],['msg','fMsg']]){const v=$(id).value.trim();if(v)p.set(k,v)}
-  p.set('song',$('fSong').value);p.set('scene',$('fScene').value);return location.href.split(/[?#]/)[0]+'?'+p.toString()}
+  p.set('song',$('fSong').value);p.set('scene',$('fScene').value);if($('fInst').value==='band')p.set('inst','band');return location.href.split(/[?#]/)[0]+'?'+p.toString()}
 const upd=()=>{$('fLink').value=link();$('copy').textContent='Copy link'};
-['fTo','fFrom','fMsg','fSong','fScene'].forEach(id=>$(id).addEventListener('input',upd));
-$('makeBtn').onclick=()=>{mk.style.display='flex';$('fScene').value=SCENE;upd();$('fTo').focus()};
+['fTo','fFrom','fMsg','fSong','fScene','fInst'].forEach(id=>$(id).addEventListener('input',upd));
+$('makeBtn').onclick=()=>{mk.style.display='flex';$('fScene').value=SCENE;$('fInst').value=INST;upd();$('fTo').focus()};
 $('closeMake').onclick=()=>mk.style.display='none';
 mk.onclick=e=>{if(e.target===mk)mk.style.display='none'};
 $('openLink').onclick=()=>open(link(),'_blank');
