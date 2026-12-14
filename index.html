@@ -25,6 +25,7 @@ h1{margin:0;font-family:'Great Vibes',cursive;font-weight:400;font-size:clamp(44
 .divider{color:var(--gold);opacity:.75;letter-spacing:.7em;font-size:11px;margin:.5em 0 .35em;padding-left:.7em}
 #count{font-size:clamp(11px,1.3vw,14px);letter-spacing:.38em;text-transform:uppercase;color:#c9d6f0;padding-left:.38em}
 #err{color:#ff9a9a;font-size:13px}
+body.intro #ui{animation:none;opacity:0}
 @media (orientation:landscape){body.nativity #ui{left:auto;right:3vw;width:min(44vw,640px);text-align:right;top:4vh;padding:0}
   body.nativity h1{font-size:clamp(34px,4.6vw,74px)}body.nativity #sub{margin-right:0}body.nativity .divider,body.nativity #count{padding-left:0}}
 body.nativity #sub,body.nativity #count{text-shadow:0 2px 14px rgba(0,0,0,.85)}
@@ -340,7 +341,7 @@ function drawNativity(t){
 const SPR={};['angel','boy','camel','holly','holyfamily','kings','kneeler','mound','pine1','pine2','sheep1','sheep2','shepherd','stable','village']
   .forEach(n=>{const im=new Image();im.onload=()=>{storyBg=null};im.src='assets/story/'+n+'.webp';SPR[n]=im});
 const ok=n=>SPR[n].complete&&SPR[n].naturalWidth>0;
-let storyBg=null,SL=null,openedAt=null,storyHits=[];const hops={},looks={};
+let storyBg=null,SL=null,openedAt=null,storyHits=[],storyFanfare=false;const hops={},looks={};
 // a figure re-lit for the night scene: facing the stable, moonlit blue, warm rim on the side the manger light comes from
 function look(n,flip,warm){const key=n+flip+warm;if(looks[key])return looks[key];if(!ok(n))return null;
   const im=SPR[n],w=im.naturalWidth,h=im.naturalHeight,cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');
@@ -386,25 +387,30 @@ const hopY=(id,t)=>{const s=hops[id];if(s===undefined)return 0;const p=(t-s)/.5;
 function drawStory(t){
   if(!SL||!storyBg)buildStory();
   const {Ws,Hs,gy,L,R,top,portrait}=SL;storyHits=[];
+  // opening story: 0-4s star glides in · 3-5.5s light falls on the stable · 4-7.5s angel flies in · 6-11s shepherds arrive · 9-18s the kings
+  const T=openedAt===null?0:t-openedAt,seg=(a,b)=>Math.min(1,Math.max(0,(T-a)/(b-a))),eo=p=>1-Math.pow(1-p,3);
+  const zoom=1+.07*(1-eo(seg(0,10)));x.save();x.translate(cx,gy*.75);x.scale(zoom,zoom);x.translate(-cx,-gy*.75);
   x.fillStyle=sky;x.fillRect(0,0,W,H);
   x.fillStyle='#fff';for(const s of stars){x.globalAlpha=.35+.5*Math.sin(t*1.3+s.p)**2;x.fillRect(s.x*W,s.y*H,s.r,s.r)}
   x.globalAlpha=.45+.15*Math.sin(t*.25);x.globalCompositeOperation='lighter';x.drawImage(aur,Math.sin(t*.05)*W*.04-W*.06,0,W*1.12,H);x.globalCompositeOperation='source-over';x.globalAlpha=1;
   // star + a faint beam down onto the stable
   const scy=top-Hs*.36;x.globalCompositeOperation='lighter';
-  const ba=.05+.025*Math.sin(t*.7)+starPulse*.05,bg=x.createLinearGradient(0,scy,0,gy);bg.addColorStop(0,`rgba(255,230,160,${ba})`);bg.addColorStop(1,'rgba(255,230,160,0)');
+  const lit=eo(seg(3,5.5)),ba=(.05+.025*Math.sin(t*.7)+starPulse*.05)*lit,bg=x.createLinearGradient(0,scy,0,gy);bg.addColorStop(0,`rgba(255,230,160,${ba})`);bg.addColorStop(1,'rgba(255,230,160,0)');
   x.fillStyle=bg;x.beginPath();x.moveTo(cx-Hs*.01,scy);x.lineTo(cx+Hs*.01,scy);x.lineTo(cx+Ws*.24,gy);x.lineTo(cx-Ws*.24,gy);x.fill();x.globalCompositeOperation='source-over';
-  bethlehemStar(cx,scy,Hs*.42,t);
+  const pS=eo(seg(0,4)),stx=cx+(W*.6)*(1-pS),sty=scy-H*.25*Math.sin(Math.PI*(1-pS)*.5)*(1-pS);
+  if(pS<1&&openedAt!==null&&Math.random()<.7)burst(stx,sty,2,['#fff6e0','#ffe9b0'],.6);
+  bethlehemStar(stx,sty,Hs*.42*(.35+.65*pS),t);
   x.drawImage(storyBg,0,0);
   const gg=x.createLinearGradient(0,gy-Hs*.15,0,H);gg.addColorStop(0,'#eef4ff');gg.addColorStop(1,'#9fb3da');x.fillStyle=gg;
   x.beginPath();x.moveTo(0,gy-Hs*.02);x.quadraticCurveTo(cx,gy-Hs*.16,W,gy-Hs*.02);x.lineTo(W,H);x.lineTo(0,H);x.fill();
-  const wp=x.createRadialGradient(cx,gy-Hs*.05,0,cx,gy-Hs*.05,Ws*1.05);wp.addColorStop(0,`rgba(255,190,100,${.36+pulse*.08})`);wp.addColorStop(1,'rgba(255,190,100,0)');
+  const wp=x.createRadialGradient(cx,gy-Hs*.05,0,cx,gy-Hs*.05,Ws*1.05);wp.addColorStop(0,`rgba(255,190,100,${(.36+pulse*.08)*(.25+.75*lit)})`);wp.addColorStop(1,'rgba(255,190,100,0)');
   x.fillStyle=wp;x.beginPath();x.ellipse(cx,gy-Hs*.05,Ws*1.05,Hs*.32,0,0,7);x.fill();
   for(const g of glints){const a=Math.sin(t*2+g.p*3);if(a<.75)continue;const gx=g.x*W,gy2=gy+(H-gy)*(.1+g.y*.8),r=(a-.75)*10;
     x.strokeStyle=`rgba(255,255,255,${(a-.75)*3})`;x.lineWidth=1;x.beginPath();x.moveTo(gx-r,gy2);x.lineTo(gx+r,gy2);x.moveTo(gx,gy2-r);x.lineTo(gx,gy2+r);x.stroke()}
   const fl=n=>.7+.3*Math.sin(t*9+n)*Math.sin(t*5.3+n*2);
   const glowAt=(gx,gy2,r,a)=>{x.globalCompositeOperation='lighter';const g=x.createRadialGradient(gx,gy2,0,gx,gy2,r);g.addColorStop(0,`rgba(255,185,90,${a})`);g.addColorStop(1,'rgba(255,185,90,0)');x.fillStyle=g;x.fillRect(gx-r,gy2-r,r*2,r*2);x.globalCompositeOperation='source-over'};
   // the kings and their camel walk in after the card opens; everyone faces the stable
-  const k=openedAt===null?0:Math.min(1,(t-openedAt)/9),walk=(1-(1-Math.pow(1-k,3)))*-W*.6,bob=k<1?Math.abs(Math.sin(t*5))*Hs*.018:0;
+  const k=seg(9,18),walk=(1-(1-Math.pow(1-k,3)))*-W*.6,bob=k<1?Math.abs(Math.sin(t*5))*Hs*.018:0;
   const cast=[ // [id, sprite, x, base, height, options] — drawn back to front
     ['camel','camel',L-Hs*.98+walk,gy-Hs*.1,Hs*.8,{flip:1,warm:'r',alpha:.88,lift:bob*.6}],
     ['sheepB','sheep1',R+Hs*1.12,gy-Hs*.05,Hs*.21,{flip:1,warm:'l',alpha:.9}],
@@ -414,27 +420,37 @@ function drawStory(t){
     ['kneeler','kneeler',R+Hs*.84,gy+Hs*.13,Hs*.52,{flip:1,warm:'l'}],
     ['sheepA','sheep2',L-Hs*.02,gy+Hs*.15,Hs*.24,{warm:'r'}],
     ['sheepC','sheep1',R+Hs*.02,gy+Hs*.17,Hs*.25,{flip:1,warm:'l'}]];
+  const pSh=eo(seg(6,11)),shOff=(1-pSh)*W*.65,shBob=pSh<1?Math.abs(Math.sin(t*5.5))*Hs*.018:0;
+  for(const c of cast)if(['sheepB','boy','shepherd','kneeler','sheepC'].includes(c[0])){c[2]+=shOff;c[5].lift=(c[5].lift||0)+shBob}
   const drawCast=pred=>cast.filter(pred).forEach(([id,n,px,base,h,o])=>{o.lift=(o.lift||0)+hopY(id,t);const r=fig(n,px,base,h,o);if(r)storyHits.push([id,r])});
   drawCast(c=>c[3]<gy-Hs*.02);
   // stable, holy family inside, lanterns aglow
   spr(x,'stable',cx,gy+Hs*.03,Hs);
-  glowAt(L+Ws*.275,top+Hs*.53,Hs*.12,.45*fl(1));glowAt(L+Ws*.738,top+Hs*.53,Hs*.12,.45*fl(2));
-  const hf=spr(x,'holyfamily',cx+Ws*.02,gy-Hs*.06,Hs*.6);if(hf)glowAt(hf.x+hf.w*.58,hf.y+hf.h*.58,Hs*.16,.22+.18*pulse);
+  glowAt(L+Ws*.275,top+Hs*.53,Hs*.12,.45*fl(1)*lit);glowAt(L+Ws*.738,top+Hs*.53,Hs*.12,.45*fl(2)*lit);
+  const hf=spr(x,'holyfamily',cx+Ws*.02,gy-Hs*.06,Hs*.6);if(hf)glowAt(hf.x+hf.w*.58,hf.y+hf.h*.58,Hs*.16,(.22+.18*pulse)*lit);
   drawCast(c=>c[3]>=gy-Hs*.02);
   const kn=cast[5];glowAt(kn[2]-Hs*.15,kn[3]-Hs*.2-hopY('kneeler',t),Hs*.1,.4*fl(3));
   // the herald angel floats beside the star, facing it; sparkles from the trumpet on the beat
-  const ah=Hs*.5,ax=portrait?cx+Ws*.3:R+Hs*.42,ay=top-Hs*.02+Math.sin(t*1.2)*Hs*.035;
+  const pA=eo(seg(4,7.5)),ah=Hs*.5,ax0=portrait?cx+Ws*.3:R+Hs*.42,ay0=top-Hs*.02+Math.sin(t*1.2)*Hs*.035,
+    ax=ax0+(W-ax0+ah)*(1-pA),ay=ay0-(ay0+ah)*(1-pA)+Math.sin(Math.PI*pA)*Hs*.25*(1-pA);
+  if(pA>0&&pA<1&&Math.random()<.6)burst(ax+ah*.3,ay-ah*.4,2,['#fff6e0','#ffe9b0'],.6);
+  if(pA>=1&&!storyFanfare&&openedAt!==null){storyFanfare=true;burst(ax-ah*.45,ay-ah*.62,40,['#ffe9b0','#ffffff','#ffd45a'],3)}
   const angel=fig('angel',ax,ay,ah,{flip:1,warm:'none',shadow:false,rot:-Math.sin(t*.8)*.04,lift:hopY('angel',t)});
   if(angel){storyHits.push(['angel',angel]);if(pulse>.97&&noteCount%3===0)burst(angel.x+angel.w*.05,angel.y+angel.h*.38,6,['#ffe9b0','#fff6e0'],1.5)}
   const mh=Hs*.32;spr(x,'mound',W*.06,H+mh*.25,mh);spr(x,'mound',W*.94,H+mh*.25,mh,{flip:true});
   const hh=Math.min(W,H)*.09;x.save();x.translate(hh*.7,hh*.95);x.rotate(.5);spr(x,'holly',0,0,hh);x.restore();
   x.save();x.translate(W-hh*.7,hh*.95);x.rotate(-.5);spr(x,'holly',0,0,hh,{flip:true});x.restore();
+  x.restore();
+  // night fades up as the story begins
+  const dim=.6*(1-eo(seg(0,4.5)));if(dim>.01){x.fillStyle=`rgba(2,4,16,${dim})`;x.fillRect(0,0,W,H)}
   weather(t)}
+function startStory(){openedAt=performance.now()/1000;storyFanfare=false;
+  if(SCENE==='story'){document.body.classList.add('intro');clearTimeout(startStory.tm);startStory.tm=setTimeout(()=>document.body.classList.remove('intro'),5200)}}
 function storyClick(px,py){if(SCENE!=='story')return false;const t=performance.now()/1000;
   for(let i=storyHits.length-1;i>=0;i--){const [id,r]=storyHits[i];if(px>=r.x&&px<=r.x+r.w&&py>=r.y&&py<=r.y+r.h){hops[id]=t;burst(px,py,18,['#ffe9b0','#ffffff']);
     if(ac)piano(fx,[67,71,74,76,79][i%5],ac.currentTime,.9,.5);return true}}return false}
 
-function applyScene(sc){SCENE=sc;document.body.classList.toggle('nativity',sc==='nativity');
+function applyScene(sc){const was=SCENE;SCENE=sc;if(sc==='story'&&was!=='story'&&openedAt!==null)startStory();document.body.classList.toggle('nativity',sc==='nativity');
   $('tip').textContent=sc==='story'?'tap the shepherds, sheep, kings or angel · tap the sky for sparkles':sc==='nativity'?'tap the night sky for sparkles · space rings the sleigh bells':'tap the tree to hang an ornament · tap the sky for sparkles · space rings the sleigh bells'}
 applyScene(SCENE);const SCENES=['story','nativity','tree'];$('sceneBtn').onclick=()=>{applyScene(SCENES[(SCENES.indexOf(SCENE)+1)%3]);$('sceneBtn').blur()};
 const _fit=fit;fit=function(){_fit();buildNativity();SL=null;storyBg=null};
@@ -526,7 +542,7 @@ c.addEventListener('click',e=>{pl.classList.remove('open');if(storyClick(e.clien
   else{burst(e.clientX,e.clientY,40,['#ffffff','#cfe3ff','#ffe9b0'],4);if(ac)piano(fx,PENT[Math.random()*4|0]+12,ac.currentTime,.8,.35)}});
 addEventListener('keydown',e=>{if(e.code!=='Space'||!ac||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;e.preventDefault();
   for(let i=0;i<8;i++)sleigh(fx,ac.currentTime+i*.055,.12);starPulse=1;burst(cx,treeTop,50,LC,5)});
-$('start').onclick=()=>{openedAt=performance.now()/1000;$('start').classList.add('out');setTimeout(()=>$('start').remove(),1000);burst(cx,treeTop,80,LC,6);
+$('start').onclick=()=>{startStory();$('start').classList.add('out');setTimeout(()=>$('start').remove(),1000);burst(cx,treeTop,80,LC,6);
   try{initAudio();ac.resume()}catch(err){$('err').textContent='sound could not start: '+err.message}};
 
 /* ---------- create yours ---------- */
