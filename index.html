@@ -4,7 +4,7 @@
 <title>Merry Christmas!</title>
 <meta property="og:title" content="A Christmas card for you 🎄">
 <meta property="og:description" content="Open it with the sound on.">
-<meta property="og:image" content="https://kelvintechbiz.github.io/christmas-card/assets/og.jpg">
+<meta property="og:image" content="https://kelvinchristian.github.io/christmas-card/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="assets/favicon.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,6 +36,10 @@ body.nativity #sub,body.nativity #count{text-shadow:0 2px 14px rgba(0,0,0,.85)}
 .btn.gold{background:linear-gradient(180deg,#cf3442,#8a1420);border:1px solid var(--gold);color:#fff}
 #playlist{position:fixed;bottom:66px;right:14px;z-index:6;width:270px;border-radius:18px;padding:8px;opacity:0;transform:translateY(6px) scale(.98);pointer-events:none;transition:.25s}
 #playlist.open{opacity:1;transform:none;pointer-events:auto}
+#playlist{max-height:72vh;overflow:auto}
+#playlist .part{display:flex;gap:10px;align-items:center;padding:7px 12px;font-size:16px;color:#d6dff2;cursor:pointer;border-radius:10px}
+#playlist .part:hover{background:rgba(255,255,255,.06)}#playlist .part input{accent-color:#f6d38a;width:16px;height:16px}
+#bandParts{border-top:1px solid rgba(246,211,138,.18);margin-top:6px;padding-top:4px}
 #playlist .hd{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:#9fb0d0;padding:8px 12px 6px}
 #playlist .song{padding:9px 12px;border-radius:12px;cursor:pointer;font-size:17px;color:#d6dff2;display:flex;gap:10px;align-items:center}
 #playlist .song:hover{background:rgba(255,255,255,.06)}
@@ -492,33 +496,38 @@ function sleigh(d,t,v){const s=ac.createBufferSource(),hp=ac.createBiquadFilter(
 function chordOf(sym,tr){const r=(PC[sym[0]]+(sym[1]==='#'?1:0)+tr+120)%12,k=sym.slice(1).replace('#','');return{r,iv:k==='m'?[0,3,7]:k==='7'?[0,4,7,10]:[0,4,7]}}
 const inRange=(pc,lo)=>lo+((pc-lo)%12+12)%12;
 // turn a song into piano events: right hand melody (+ a harmony note on long notes, octaves on the 2nd time round), left hand per style
-/* ---------- brass band: synthesised cornet / horn / tuba, hymn-style four-part arrangements (original, not from any band book) ---------- */
+/* ---------- brass band: synthesised solo cornet, 1st & 2nd horns, euphonium, E♭ and B♭ basses (original hymn-style arrangements) ---------- */
 let INST=q.get('inst')==='band'?'band':'piano';
-// a brass note: sawtooth pair through a filter that "blooms" on the attack, gentle vibrato on long notes
-function brass(d,m,t,dur,vel,kind){
-  const f=hz(m),end=t+Math.max(dur,.1),g=ac.createGain(),lp=ac.createBiquadFilter();lp.type='lowpass';lp.Q.value=kind==='tuba'?.6:1.1;
-  const bright=kind==='cornet'?6:kind==='horn'?3.6:2.6,base=Math.max(180,f*1.3),peakF=Math.min(7000,f*bright*(.75+vel*.6));
-  lp.frequency.setValueAtTime(base,t);lp.frequency.linearRampToValueAtTime(peakF,t+.06);lp.frequency.setTargetAtTime(peakF*.7,t+.07,.25);lp.frequency.setTargetAtTime(base,end,.08);
-  const att=kind==='tuba'?.07:.045,peak=.13*vel*(kind==='tuba'?1.35:kind==='horn'?.75:1);
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+att);g.gain.setTargetAtTime(peak*.78,t+att,.18);g.gain.setTargetAtTime(0,end,.09);
+const BAND={cornet:1,horn1:1,horn2:1,euph:1,bass:1};
+// timbre per part: b = filter brightness (× pitch), a = attack, g = level, q = filter resonance, v = vibrato depth (cents), tri = rounder tone
+const BR={cornet:{b:6,a:.04,g:1,q:1.1,v:5},horn1:{b:3.4,a:.055,g:.7,q:.9,v:4},horn2:{b:3.1,a:.06,g:.64,q:.9,v:4},
+  euph:{b:2.6,a:.07,g:.78,q:.8,v:5,tri:1},bass:{b:2.2,a:.07,g:1.25,q:.6,v:2},bbass:{b:1.8,a:.08,g:1.05,q:.5,v:0,tri:1}};
+function brass(d,m,t,dur,vel,kind){const P=BR[kind]||BR.cornet;
+  const f=hz(m),end=t+Math.max(dur,.1),g=ac.createGain(),lp=ac.createBiquadFilter();lp.type='lowpass';lp.Q.value=P.q;
+  const base=Math.max(160,f*1.3),peakF=Math.min(7000,f*P.b*(.75+vel*.6));
+  lp.frequency.setValueAtTime(base,t);lp.frequency.linearRampToValueAtTime(peakF,t+P.a+.02);lp.frequency.setTargetAtTime(peakF*.7,t+P.a+.03,.25);lp.frequency.setTargetAtTime(base,end,.08);
+  const peak=.12*vel*P.g;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+P.a);g.gain.setTargetAtTime(peak*.78,t+P.a,.18);g.gain.setTargetAtTime(0,end,.09);
   lp.connect(g);g.connect(d);
-  let lfo=null;if(dur>.55){lfo=ac.createOscillator();const lg=ac.createGain();lfo.frequency.value=5.2;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(kind==='tuba'?2:5,t+.45);lfo.connect(lg);lfo.start(t);lfo.stop(end+.4);lfo._g=lg}
-  for(const det of[-5,5]){const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=det;if(lfo)lfo._g.connect(o.detune);o.connect(lp);o.start(t);o.stop(end+.5)}
+  let lg=null;if(dur>.55&&P.v){const lfo=ac.createOscillator();lg=ac.createGain();lfo.frequency.value=5.2;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(P.v,t+.45);lfo.connect(lg);lfo.start(t);lfo.stop(end+.4)}
+  [['sawtooth',-5],[P.tri?'triangle':'sawtooth',5]].forEach(([ty,det])=>{const o=ac.createOscillator();o.type=ty;o.frequency.value=f;o.detune.value=det;if(lg)lg.connect(o.detune);o.connect(lp);o.start(t);o.stop(end+.5)})
 }
+// four-part hymn style: cornet on the tune, 1st horn the nearest chord tone below, 2nd horn the next one down,
+// euphonium the tune an octave lower, E♭ bass root/fifth, B♭ bass the root an octave under on each downbeat
 function arrangeBand(S,pass){
   const tr=S.tr??-5,ev=[],chords=S.bars.split(' ').map(s=>chordOf(s,tr)),M=S.meter,P=S.pick,rnd=()=>Math.random()*.06-.03,soft=S.soft||1;
   const chordAt=b=>chords[Math.max(0,Math.min(chords.length-1,Math.floor((b-P)/M)))],isCT=(ch,h)=>ch.iv.some(iv=>(ch.r+iv)%12===((h%12)+12)%12);
   let b=0;
   for(const tok of S.m.split(' ')){const[n,du]=tok.split(':'),dur=+du;
-    if(n!=='R'){const m=midiOf(n)+tr,v=Math.min(1,(.55+(m-64)*.006+rnd())*soft);
-      ev.push({b,m,d:dur*.97,v,k:'n',i:'cornet'});
-      if(pass%2)ev.push({b,m:m-12,d:dur*.97,v:v*.45,i:'horn'});           // second time round: euphonium-ish doubling an octave down
-      if(b>=P){const ch=chordAt(b);let a=m-3;while(a>m-10&&!isCT(ch,a))a--;                 // alto: nearest chord tone below the tune
-        if(a>m-10){ev.push({b,m:a,d:dur*.97,v:v*.62,i:'horn'});let tn=a-3;while(tn>a-10&&!isCT(ch,tn))tn--;  // tenor: next one down
-          if(tn>a-10&&tn>=50)ev.push({b,m:tn,d:dur*.97,v:v*.56,i:'horn'})}}}
+    if(n!=='R'){const m=midiOf(n)+tr,v=Math.min(1,(.55+(m-64)*.006+rnd())*soft),d=dur*.97;
+      ev.push({b,m,d,v,k:'n',i:'cornet'});
+      ev.push({b,m:m-12,d,v:v*(pass%2?.62:.5),i:'euph'});
+      if(b>=P){const ch=chordAt(b);let a=m-3;while(a>m-10&&!isCT(ch,a))a--;
+        if(a>m-10){ev.push({b,m:a,d,v:v*.64,i:'horn1'});let tn=a-3;while(tn>a-10&&!isCT(ch,tn))tn--;
+          if(tn>a-10&&tn>=50)ev.push({b,m:tn,d,v:v*.58,i:'horn2'})}}}
     b+=dur}
   chords.forEach((ch,bi)=>{const s=P+bi*M,low=inRange(ch.r,36),fifth=inRange((ch.r+7)%12,36);
-    for(const[o,m,d]of M===4?[[0,low,2],[2,fifth,2]]:M===6?[[0,low,3],[3,fifth,3]]:[[0,low,3]])ev.push({b:s+o,m,d:d*.94,v:.52*soft+rnd(),k:'b',i:'tuba'})});
+    for(const[o,m,d]of M===4?[[0,low,2],[2,fifth,2]]:M===6?[[0,low,3],[3,fifth,3]]:[[0,low,3]])ev.push({b:s+o,m,d:d*.94,v:.5*soft+rnd(),k:'b',i:'bass'});
+    ev.push({b:s,m:low-12,d:M*.94,v:.42*soft,i:'bbass'})});
   ev.sort((p,r)=>p.b-r.b);return{ev,total:b}}
 function arrange(S,pass){if(INST==='band')return arrangeBand(S,pass);
   const tr=S.tr??-5,ev=[],chords=S.bars.split(' ').map(s=>chordOf(s,tr)),M=S.meter,P=S.pick,rnd=()=>Math.random()*.08-.04;
@@ -551,7 +560,7 @@ function startSong(i,t0){const S=SONGS[i],{ev,total}=arrange(S,Math.floor(played
 setInterval(()=>{if(!ac||ac.state!=='running')return;const now=ac.currentTime,ahead=now+(document.hidden?1.5:.4);
   if(!cur){startSong(songIdx%SONGS.length,Math.max(nextAt,now+.1));songIdx++}
   while(cur.k<cur.ev.length&&tAt(cur,cur.ev[cur.k].b)<ahead){const e=cur.ev[cur.k++],t0=tAt(cur,e.b),t=Math.max(now,t0+(Math.random()-.5)*.012);
-    if(e.i)brass(bus,e.m,t,tAt(cur,e.b+e.d)-t0,e.v,e.i);else piano(bus,e.m,t,tAt(cur,e.b+e.d)-t0,e.v);if(e.k)evq.push({t,k:e.k})}
+    if(e.i){if(BAND[e.i==='bbass'?'bass':e.i])brass(bus,e.m,t,tAt(cur,e.b+e.d)-t0,e.v,e.i)}else piano(bus,e.m,t,tAt(cur,e.b+e.d)-t0,e.v);if(e.k)evq.push({t,k:e.k})}
   if(cur.k>=cur.ev.length&&now>cur.end-.5){nextAt=cur.end;cur=null}
   evq.sort((p,r)=>p.t-r.t)},100);
 function playSong(i){if(!ac)return;const now=ac.currentTime,old=bus;old.gain.setTargetAtTime(0,now,.06);setTimeout(()=>old.disconnect(),800);
@@ -564,7 +573,11 @@ SONGS.forEach((s,i)=>{const d=document.createElement('div');d.className='song';d
 function showSong(i){[...pl.querySelectorAll('.song')].forEach((d,j)=>d.classList.toggle('on',j===i));$('nowName').textContent=SONGS[i].name;$('now').classList.add('show')}
 $('songsBtn').onclick=()=>pl.classList.toggle('open');
 const instLabel=()=>{$('instBtn').innerHTML=INST==='band'?'🎹<span class="lb"> Piano</span>':'🎺<span class="lb"> Band</span>'};instLabel();
-$('instBtn').onclick=()=>{INST=INST==='band'?'piano':'band';instLabel();$('instBtn').blur();if(ac&&cur)playSong((songIdx-1+SONGS.length)%SONGS.length)};
+const bp=document.createElement('div');bp.id='bandParts';bp.innerHTML='<div class="hd">Band parts</div>';
+[['cornet','Solo cornet · the tune'],['horn1','1st horn'],['horn2','2nd horn'],['euph','Euphonium'],['bass','Basses · E♭ & B♭']].forEach(([k,l])=>{const d=document.createElement('label');d.className='part';
+  d.innerHTML='<input type="checkbox" checked><span></span>';d.querySelector('span').textContent=l;d.querySelector('input').onchange=e=>{BAND[k]=e.target.checked?1:0};bp.appendChild(d)});
+pl.appendChild(bp);const syncParts=()=>{bp.style.display=INST==='band'?'block':'none'};syncParts();
+$('instBtn').onclick=()=>{INST=INST==='band'?'piano':'band';instLabel();syncParts();$('instBtn').blur();if(ac&&cur)playSong((songIdx-1+SONGS.length)%SONGS.length)};
 function toggle(){if(!ac)return;if(ac.state==='running'){ac.suspend();$('mute').innerHTML='▶<span class="lb"> Play</span>';document.body.classList.add('paused')}else{ac.resume();$('mute').innerHTML='❚❚<span class="lb"> Pause</span>';document.body.classList.remove('paused')}}
 $('mute').onclick=()=>{toggle();$('mute').blur()};
 
