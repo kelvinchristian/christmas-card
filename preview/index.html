@@ -106,9 +106,14 @@ body.paused .eq i{animation-play-state:paused}
 .env-back .ecard img{width:100%;display:block;filter:drop-shadow(0 -6px 18px rgba(0,0,0,.25))}
 #env.rise .ecard{transform:translateY(-55%)}
 #env.rise .env-stage{transform:translateY(50%)}
-.ecard .ct{position:absolute;top:11%;left:0;right:0;text-align:center;color:#6b4212}
-.ecard .ct b{display:block;font-family:'Great Vibes',cursive;font-weight:400;font-size:clamp(26px,5vw,48px);line-height:1}
-.ecard .ct i{display:block;font-size:clamp(13px,2vw,18px);margin-top:.3em}
+.ecard .ct{position:absolute;top:6.5%;left:0;right:0;text-align:center;color:#6b4212}
+.ecard .ct b{display:block;font-family:'Great Vibes',cursive;font-weight:400;font-size:clamp(30px,5.6vw,54px);line-height:1.05}
+.ecard .cdiv{display:block;width:52%;margin:.35em auto .25em;opacity:.9}
+.ecard .ct i{display:block;font-size:clamp(15px,2.3vw,21px)}
+.ecard .cline{margin:.55em 9% 0;font-size:clamp(12px,1.8vw,16px);line-height:1.45;color:#6e4c24;font-style:italic}
+.ecard .csig{display:block;font-family:'Great Vibes',cursive;font-size:clamp(21px,3.4vw,32px);color:#8a5a14;margin-top:.3em;min-height:.2em}
+.ecard .cholly{display:block;width:13%;margin:.35em auto 0}
+@media (max-width:560px){.ecard .cholly{display:none}}
 .seal{position:absolute;left:50%;top:47%;width:21%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:6}
 .seal i{position:absolute;inset:0;background:url(../assets/v2/seal.webp) center/contain no-repeat;transition:transform .7s cubic-bezier(.3,.7,.2,1),opacity .7s;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
 .seal i:first-child{clip-path:polygon(0 0,52% 0,46% 35%,55% 60%,47% 100%,0 100%)}
@@ -150,7 +155,7 @@ body.msgopen #sub,body.msgopen #from,body.msgopen .divider,body.msgopen #count{o
     <div class="env-face env-front"><img src="../assets/v2/env_front.webp" alt=""><div class="env-to"><small>A Christmas wish</small><span id="envTo">for you</span><em id="envFrom"></em></div></div>
     <div class="env-face env-back">
       <div class="inside"></div>
-      <div class="ecard-wrap"><div class="ecard"><img src="../assets/v2/card.webp" alt=""><div class="ct"><b>Merry Christmas</b><i id="cardTo"></i></div></div></div>
+      <div class="ecard-wrap"><div class="ecard"><img src="../assets/v2/card.webp" alt=""><div class="ct"><b>Merry Christmas</b><img class="cdiv" src="../assets/v2/divider.webp" alt=""><i id="cardTo"></i><p class="cline">Wishing you peace, joy and wonder<br>this Christmas and all year long</p><span class="csig" id="cardFrom"></span><img class="cholly" src="../assets/v2/holly.webp" alt=""></div></div></div>
       <img class="body" src="../assets/v2/env_back.webp" alt="">
       <div class="flap"><img src="../assets/v2/env_flap.webp" alt=""></div>
       <div class="seal" id="seal"><i></i><i></i></div>
@@ -215,7 +220,7 @@ const TO=clip(q.get('to'),40),FROM=clip(q.get('from'),40),MSG=clip(q.get('msg'),
 $('title').textContent=document.title=TO?`Merry Christmas, ${TO}`:'Merry Christmas!';
 $('sub').textContent=MSG||'wishing you a cosy, joyful Christmas';
 $('from').textContent=FROM?`with love from ${FROM}`:'';
-$('envTo').textContent=TO||'for you';$('envFrom').textContent=FROM?`from ${FROM}`:'';$('cardTo').textContent=TO?`dear ${TO}`:'';
+$('envTo').textContent=TO||'for you';$('envFrom').textContent=FROM?`from ${FROM}`:'';$('cardTo').textContent=TO?`dear ${TO}`:'to someone special';$('cardFrom').textContent=FROM?`with love, ${FROM}`:'';
 (()=>{const n=new Date(),d=Math.round((new Date(n.getFullYear(),11,25)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
  $('count').textContent=d>0?`${d} sleep${d>1?'s':''} until Christmas`:d===0?"It's Christmas Day! 🎄":'Happy holidays & a brilliant new year';})();
 
