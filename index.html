@@ -273,8 +273,8 @@ const TO=clip(q.get('to'),40),FROM=clip(q.get('from'),40),MSG=clip(q.get('msg'),
 document.title=TO?`Merry Christmas, ${TO}`:'Merry Christmas!';
 [['t1','Merry '],['t2','Christmas'],['tc',TO?', ':'!'],['t3',TO]].forEach(([c,v])=>{if(!v)return;const e=document.createElement('span');e.className=c;e.textContent=v;$('title').appendChild(e)});
 $('sub').textContent=MSG||'wishing you a cosy, joyful Christmas';
-$('from').textContent=FROM?`with love from ${FROM}`:'';
-$('envTo').textContent=TO||'for you';$('envFrom').textContent=FROM?`from ${FROM}`:'';$('cardTo').textContent=TO?`dear ${TO}`:'to someone special';$('cardFrom').textContent=FROM?`with love, ${FROM}`:'';
+$('from').textContent=FROM?`from ${FROM}`:'';
+$('envTo').textContent=TO||'for you';$('envFrom').textContent=FROM?`from ${FROM}`:'';$('cardTo').textContent=TO?`dear ${TO}`:'to someone special';$('cardFrom').textContent=FROM?`from ${FROM}`:'';
 (()=>{const n=new Date(),d=Math.round((new Date(n.getFullYear(),11,25)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
  $('count').textContent=d>0?`${d} sleep${d>1?'s':''} until Christmas`:d===0?"It's Christmas Day! 🎄":'Happy holidays & a brilliant new year';})();
 
