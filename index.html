@@ -85,10 +85,69 @@ body.opened #tip{animation:tipShow 11s 6s both}
 .sugg{flex-direction:column;margin-top:8px}.sugg .chip{text-align:left;border-radius:12px;padding:8px 12px;font-style:italic;font-size:15px;line-height:1.35}
 .sugg .chip.more{align-self:flex-start;font-style:normal;border-radius:999px;padding:5px 12px;color:#f6d38a}
 #make .row{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+/* envelope opening */
+#env{background:radial-gradient(ellipse at center,rgba(14,24,54,.55),rgba(2,4,12,.94));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);flex-direction:column;cursor:pointer;transition:opacity 1.1s}
+#env.gone{opacity:0;pointer-events:none}
+.env-stage{width:min(560px,84vw);aspect-ratio:1288/900;position:relative;animation:float 5s ease-in-out infinite}
+#env.opening .env-stage{animation:none;transition:transform 1.4s cubic-bezier(.3,.7,.2,1)}
+#env.gone .env-stage{transform:translateY(50%) scale(1.12);opacity:0;transition:transform 1.2s,opacity 1s}
+.env-face{position:absolute;inset:0;transition:transform .35s ease-in}
+.env-face img{width:100%;height:100%;display:block;object-fit:fill}
+.env-front img{filter:drop-shadow(0 24px 40px rgba(0,0,0,.55))}
+.env-back{transform:scaleX(0);perspective:1400px}
+#env.flipped .env-front{transform:scaleX(0)}
+#env.flipped .env-back{transform:scaleX(1);transition-delay:.35s;transition-timing-function:ease-out}
+.env-to{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-top:2%}
+.env-to small{font-size:clamp(10px,1.5vw,13px);letter-spacing:.38em;text-transform:uppercase;color:#8a6a3a;padding-left:.38em}
+.env-to span{font-family:'Great Vibes',cursive;font-size:clamp(34px,6.4vw,62px);line-height:1.1;color:#7a4c12}
+.env-to em{font-size:clamp(14px,2vw,19px);color:#8a6a3a}
+.env-back .body{position:absolute;inset:0;z-index:3;filter:drop-shadow(0 24px 40px rgba(0,0,0,.55))}
+#env.open .env-back .body{clip-path:polygon(0 0,50% 47%,100% 0,100% 100%,0 100%)}
+.env-back .inside{position:absolute;inset:0;z-index:1;clip-path:polygon(0 0,100% 0,50% 47%);background:linear-gradient(180deg,#cdb68c,#eadcbd)}
+.env-back .flap{position:absolute;left:0;top:0;width:100%;height:58%;z-index:5;transform-origin:50% 0;transition:transform .9s cubic-bezier(.4,0,.2,1)}
+.env-back .flap img{width:100%;height:100%;display:block;object-fit:fill}
+#env.open .flap{transform:rotateX(180deg)}
+#env.flapback .flap{z-index:0}
+.ecard-wrap{position:absolute;left:0;right:0;bottom:2%;height:400%;overflow:hidden;z-index:2;pointer-events:none}
+.env-back .ecard{position:absolute;left:8%;width:84%;top:76.5%;transition:transform 1.3s cubic-bezier(.2,.7,.2,1)}
+.env-back .ecard img{width:100%;display:block;filter:drop-shadow(0 -6px 18px rgba(0,0,0,.25))}
+#env.rise .ecard{transform:translateY(-55%)}
+#env.rise .env-stage{transform:translateY(50%)}
+.ecard .ct{position:absolute;top:6.5%;left:0;right:0;text-align:center;color:#6b4212}
+.ecard .ct b{display:block;font-family:'Great Vibes',cursive;font-weight:400;font-size:clamp(30px,5.6vw,54px);line-height:1.05}
+.env-back .ecard img.cdiv{display:block;width:52%;margin:.35em auto .25em;opacity:.9;filter:none}
+.ecard .ct i{display:block;font-size:clamp(15px,2.3vw,21px)}
+.ecard .cline{margin:.55em 9% 0;font-size:clamp(12px,1.8vw,16px);line-height:1.45;color:#6e4c24;font-style:italic}
+.ecard .csig{display:block;font-family:'Great Vibes',cursive;font-size:clamp(21px,3.4vw,32px);color:#8a5a14;margin-top:.3em;min-height:.2em}
+.env-back .ecard img.cholly{display:block;width:13%;margin:.35em auto 0;filter:none}
+@media (max-width:560px){.env-back .ecard img.cholly{display:none}}
+.seal{position:absolute;left:50%;top:47%;width:21%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:6}
+.seal i{position:absolute;inset:0;background:url(assets/v2/seal.webp) center/contain no-repeat;transition:transform .7s cubic-bezier(.3,.7,.2,1),opacity .7s;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+.seal i:first-child{clip-path:polygon(0 0,52% 0,46% 35%,55% 60%,47% 100%,0 100%)}
+.seal i:last-child{clip-path:polygon(52% 0,100% 0,100% 100%,47% 100%,55% 60%,46% 35%)}
+#env.crack .seal i:first-child{transform:translate(-55%,25%) rotate(-28deg);opacity:0}
+#env.crack .seal i:last-child{transform:translate(55%,25%) rotate(28deg);opacity:0}
+.env-hint{margin-top:26px;color:#cfd9f2;font-style:italic;font-size:17px;letter-spacing:.04em;animation:pulseHint 2.2s ease-in-out infinite}
+#env.opening .env-hint{animation:none;opacity:0;transition:opacity .4s}
+@keyframes pulseHint{0%,100%{opacity:.5}50%{opacity:1}}
+.dspark{position:fixed;width:6px;height:6px;border-radius:50%;background:#ffe2a0;box-shadow:0 0 10px #ffd27a;pointer-events:none;z-index:12;transition:transform .9s cubic-bezier(.2,.7,.2,1),opacity .9s}
+/* message scroll */
+#msgScroll{position:fixed;left:50%;top:56%;transform:translate(-50%,-50%);filter:drop-shadow(0 18px 40px rgba(0,0,0,.55));width:min(400px,76vw,calc(64vh*920/1300));z-index:7;pointer-events:none;opacity:0;transition:opacity .6s}
+#msgScroll.open{opacity:1;pointer-events:auto}
+#msgScroll .sbox{position:relative;clip-path:inset(47% 0 47% 0);transition:clip-path 1.4s cubic-bezier(.3,.7,.2,1)}
+#msgScroll.open .sbox{clip-path:inset(0 0 0 0)}
+#msgScroll img{width:100%;display:block}
+.stext{position:absolute;left:15%;right:15%;top:16%;bottom:16%;display:flex;flex-direction:column;justify-content:center;text-align:center;font-family:'Great Vibes',cursive;font-size:clamp(21px,3.4vw,31px);line-height:1.28;color:#6b3f0e}
+#msgText span{opacity:0;filter:blur(4px);animation:ink .6s forwards}
+#msgSign{margin-top:.55em;font-size:1.05em;color:#9a6416;opacity:0;animation:ink .9s forwards}
+@keyframes ink{to{opacity:1;filter:none}}
+body.msgopen #sub,body.msgopen #from,body.msgopen .divider,body.msgopen #count{opacity:0;transition:opacity .6s}
+#msgClose{position:absolute;top:2%;right:-2%;width:34px;height:34px;border-radius:50%;padding:0;font-size:16px}
 </style></head><body>
 <canvas id="c"></canvas><div id="vig"></div>
 <div id="ui"><h1 id="title"></h1><div id="sub"></div><div id="from"></div><div class="divider">✦ ❄ ✦</div><div id="count"></div><div id="err"></div></div>
 <div id="bar">
+  <button class="btn glass" id="msgBtn">✉<span class="lb"> Message</span></button>
   <button class="btn glass" id="sceneBtn">✦<span class="lb"> Scene</span></button>
   <button class="btn glass" id="instBtn"></button>
   <button class="btn glass" id="songsBtn">♪<span class="lb"> Playlist</span></button>
@@ -98,9 +157,20 @@ body.opened #tip{animation:tipShow 11s 6s both}
 <div id="playlist" class="glass"><div class="hd">Carols</div></div>
 <div id="now" class="glass"><span class="eq"><i></i><i></i><i></i><i></i></span><span id="nowName"></span></div>
 <div id="tip">tap the tree to hang an ornament · tap the sky for sparkles · space rings the sleigh bells</div>
-<div id="start" class="overlay"><div class="gift glass">
-  <div class="bow">🎀</div><div class="small">A Christmas card</div><div class="script" id="startTo"></div><div class="fromline" id="startFrom"></div>
-  <button id="startBtn">Open ✦</button><p>sound on for the carols</p></div></div>
+<div id="env" class="overlay">
+  <div class="env-stage">
+    <div class="env-face env-front"><img src="assets/v2/env_front.webp" alt=""><div class="env-to"><small>A Christmas wish</small><span id="envTo">for you</span><em id="envFrom"></em></div></div>
+    <div class="env-face env-back">
+      <div class="inside"></div>
+      <div class="ecard-wrap"><div class="ecard"><img src="assets/v2/card.webp" alt=""><div class="ct"><b>Merry Christmas</b><img class="cdiv" src="assets/v2/divider.webp" alt=""><i id="cardTo"></i><p class="cline">Wishing you peace, joy and wonder<br>this Christmas and all year long</p><span class="csig" id="cardFrom"></span><img class="cholly" src="assets/v2/holly.webp" alt=""></div></div></div>
+      <img class="body" src="assets/v2/env_back.webp" alt="">
+      <div class="flap"><img src="assets/v2/env_flap.webp" alt=""></div>
+      <div class="seal" id="seal"><i></i><i></i></div>
+    </div>
+  </div>
+  <div class="env-hint">tap the envelope to open · sound on</div>
+</div>
+<div id="msgScroll"><div class="sbox"><img src="assets/v2/scroll.webp" alt=""><div class="stext"><div id="msgText"></div><div id="msgSign"></div></div></div><button class="btn glass" id="msgClose">✕</button></div>
 <div id="make" class="overlay" style="display:none"><div class="card glass">
   <h2>Make your own card</h2>
   <label>To<input id="fTo" maxlength="40" placeholder="Their name"></label>
@@ -159,7 +229,7 @@ const TO=clip(q.get('to'),40),FROM=clip(q.get('from'),40),MSG=clip(q.get('msg'),
 $('title').textContent=document.title=TO?`Merry Christmas, ${TO}`:'Merry Christmas!';
 $('sub').textContent=MSG||'wishing you a cosy, joyful Christmas';
 $('from').textContent=FROM?`with love from ${FROM}`:'';
-$('startTo').textContent=TO?`for ${TO}`:'for you';$('startFrom').textContent=FROM?`with love from ${FROM}`:'';
+$('envTo').textContent=TO||'for you';$('envFrom').textContent=FROM?`from ${FROM}`:'';$('cardTo').textContent=TO?`dear ${TO}`:'to someone special';$('cardFrom').textContent=FROM?`with love, ${FROM}`:'';
 (()=>{const n=new Date(),d=Math.round((new Date(n.getFullYear(),11,25)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
  $('count').textContent=d>0?`${d} sleep${d>1?'s':''} until Christmas`:d===0?"It's Christmas Day! 🎄":'Happy holidays & a brilliant new year';})();
 
@@ -359,25 +429,27 @@ function drawNativity(t){
   [[.48,.565,1],[.636,.565,2],[.718,.925,3]].forEach(([lu,lv,k])=>{const [lx,ly]=NP(lu,lv);glowAt(lx,ly,u*.03,.32*fl(k))});
   x.globalCompositeOperation='source-over';
   weather(t)}
-/* ---------- storybook scene: built from the cut-out nativity sprites ---------- */
-const SPR={};['angel','boy','camel','holly','holyfamily','kings','kneeler','mound','pine1','pine2','sheep1','sheep2','shepherd','stable','village']
-  .forEach(n=>{const im=new Image();im.onload=()=>{storyBg=null};im.src='assets/story/'+n+'.webp';SPR[n]=im});
-const ok=n=>SPR[n].complete&&SPR[n].naturalWidth>0;
-let storyBg=null,SL=null,openedAt=null,storyHits=[],storyFanfare=false;const hops={},looks={};
-// a figure re-lit for the night scene: facing the stable, moonlit blue, warm rim on the side the manger light comes from
+/* ---------- storybook scene v2: generated layered art, parallax, walk cycles, flapping angel ---------- */
+const V='assets/v2/',IMG={};
+['sky','mountains','village','ground','sky_tall','mountains_tall','village_tall','ground_tall','stable','mary','joseph','manger','donkey','ox','king2','king3',
+ 'shepherd','boy','kneeler','sheep_stand','sheep_graze','sheep_lie','holly','angel_1','angel_2','angel_3',...[1,2,3,4,5,6].flatMap(i=>['kingwalk_'+i,'camelwalk_'+i])]
+  .forEach(n=>{const im=new Image();im.src=V+n+'.webp';IMG[n]=im});
+const ok=n=>IMG[n]&&IMG[n].complete&&IMG[n].naturalWidth>0;
+let storyBg=null,SL=null,openedAt=null,storyHits=[],storyFanfare=false,msgShown=false;const hops={},looks={},par={x:0,y:0,tx:0,ty:0};
+addEventListener('pointermove',e=>{par.tx=e.clientX/innerWidth-.5;par.ty=e.clientY/innerHeight-.5});
+addEventListener('deviceorientation',e=>{if(e.gamma==null)return;par.tx=Math.max(-.5,Math.min(.5,e.gamma/40));par.ty=Math.max(-.5,Math.min(.5,(e.beta-45)/60))});
+// re-light a figure for the night: optional flip, moonlit tint, warm rim on the side the manger light comes from
 function look(n,flip,warm){const key=n+flip+warm;if(looks[key])return looks[key];if(!ok(n))return null;
-  const im=SPR[n],w=im.naturalWidth,h=im.naturalHeight,cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');
+  const im=IMG[n],w=im.naturalWidth,h=im.naturalHeight,cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');
   if(flip){g.translate(w,0);g.scale(-1,1)}g.drawImage(im,0,0);g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';
-  if(warm!=='none'){g.fillStyle='rgba(28,46,115,.3)';g.fillRect(0,0,w,h)}
-  if(warm==='l'||warm==='r'){const gr=g.createLinearGradient(warm==='r'?w:0,0,warm==='r'?0:w,0);gr.addColorStop(0,'rgba(255,175,85,.38)');gr.addColorStop(.5,'rgba(255,175,85,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)}
+  if(warm!=='none'){g.fillStyle='rgba(28,46,115,.2)';g.fillRect(0,0,w,h)}
+  if(warm==='l'||warm==='r'){const gr=g.createLinearGradient(warm==='r'?w:0,0,warm==='r'?0:w,0);gr.addColorStop(0,'rgba(255,175,85,.32)');gr.addColorStop(.5,'rgba(255,175,85,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)}
   return looks[key]=cv}
-// draw a figure by its bottom-centre point at a given height, with a soft shadow on the snow
 function fig(n,px,base,h,o={}){const cv=look(n,!!o.flip,o.warm||'');if(!cv)return null;const w=h*cv.width/cv.height;
-  if(o.shadow!==false){x.fillStyle=`rgba(8,16,44,${.32*(o.alpha??1)})`;x.beginPath();x.ellipse(px,base-h*.01,w*.42,h*.045,0,0,7);x.fill()}
+  if(o.shadow!==false){x.fillStyle=`rgba(8,16,44,${.3*(o.alpha??1)})`;x.beginPath();x.ellipse(px,base-h*.01,w*.4,h*.04,0,0,7);x.fill()}
   x.save();x.globalAlpha=o.alpha??1;x.translate(px,base-(o.lift||0));if(o.rot)x.rotate(o.rot);x.drawImage(cv,-w/2,-h,w,h);x.restore();return{x:px-w/2,y:base-h-(o.lift||0),w,h}}
-function spr(g,n,px,base,h,o={}){if(!ok(n))return null;const im=SPR[n],w=h*im.naturalWidth/im.naturalHeight;g.save();g.globalAlpha=o.alpha??1;g.translate(px,base);
-  if(o.flip)g.scale(-1,1);g.drawImage(im,-w/2,-h,w,h);g.restore();return{x:px-w/2,y:base-h,w,h}}
-// a star of Bethlehem drawn from scratch: long vertical beam, cross rays, fine diagonals, white-hot core
+function layer(n,depth){const key=H/W>1&&ok(n+'_tall')?n+'_tall':n;if(!ok(key))return;const im=IMG[key],s=Math.max(W/im.naturalWidth,H/im.naturalHeight)*1.06,w=im.naturalWidth*s,h=im.naturalHeight*s;
+  x.drawImage(im,(W-w)/2+par.x*depth*W*.04,(H-h)+par.y*depth*H*.02+H*.01,w,h)}
 function bethlehemStar(px,py,R,t){x.save();x.globalCompositeOperation='lighter';const tw=1+starPulse*.18+.04*Math.sin(t*2.3);
   let g=x.createRadialGradient(px,py,0,px,py,R*1.3);g.addColorStop(0,'rgba(255,236,190,.55)');g.addColorStop(.3,'rgba(255,214,140,.18)');g.addColorStop(1,'rgba(255,214,140,0)');
   x.fillStyle=g;x.fillRect(px-R*1.3,py-R*1.3,R*2.6,R*2.6);
@@ -388,89 +460,81 @@ function bethlehemStar(px,py,R,t){x.save();x.globalCompositeOperation='lighter';
   for(let i=0;i<16;i++)ray(i*Math.PI/8+t*.05,R*(.28+.12*Math.sin(t*1.7+i*1.3)),R*.012,.35);
   g=x.createRadialGradient(px,py,0,px,py,R*.16);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.5,'rgba(255,248,220,.8)');g.addColorStop(1,'rgba(255,230,170,0)');
   x.fillStyle=g;x.beginPath();x.arc(px,py,R*.16,0,7);x.fill();x.restore()}
-function buildStory(){
-  const portrait=H/W>.9,Hs=portrait?W*.8/1.51:Math.min(H*.4,W*.229),Ws=Hs*1.51,gy=H*.9;
-  SL={portrait,Ws,Hs,gy,top:gy-Hs*.97,L:cx-Ws/2,R:cx+Ws/2};
-  storyBg=hiCanvas();const g=storyBg.getContext('2d');
-  const my=px=>H*.64-H*(.06*Math.sin(px/W*6+1)+.035*Math.sin(px/W*13+2)+.012*Math.sin(px/W*31));
-  let gr=g.createLinearGradient(0,H*.5,0,H*.8);gr.addColorStop(0,'#9db0dc');gr.addColorStop(.4,'#4d64a0');gr.addColorStop(1,'#1d2d5c');
-  g.fillStyle=gr;g.beginPath();g.moveTo(0,H);for(let px=0;px<=W+8;px+=8)g.lineTo(px,my(px));g.lineTo(W,H);g.fill();
-  const hy=px=>H*.76-H*(.03*Math.sin(px/W*5+4)+.018*Math.sin(px/W*11+1));
-  gr=g.createLinearGradient(0,H*.68,0,H*.9);gr.addColorStop(0,'#7d93c6');gr.addColorStop(1,'#2e4378');
-  g.fillStyle=gr;g.beginPath();g.moveTo(0,H);for(let px=0;px<=W+8;px+=8)g.lineTo(px,hy(px));g.lineTo(W,H);g.fill();
-  // Bethlehem: the whole town on the left hill, just its right-hand houses, smaller and further off, on the right
-  if(ok('village')){const im=SPR.village,iw=im.naturalWidth,ih=im.naturalHeight,vh=Hs*(portrait?.42:.5);
-    g.globalAlpha=.92;g.drawImage(im,W*.2-vh*iw/ih/2,hy(W*.2)-vh*.9,vh*iw/ih,vh);
-    const sx=iw*.55,sw=iw-sx,vh2=vh*.72;g.globalAlpha=.8;g.drawImage(im,sx,0,sw,ih,W*.84-vh2*sw/ih/2,hy(W*.84)-vh2*.9,vh2*sw/ih,vh2);g.globalAlpha=1}
-  g.fillStyle='rgba(20,34,80,.24)';g.fillRect(0,H*.55,W,H*.35);
-  for(let i=0;i<11;i++){const px=seeded(i+70)*W;if(Math.abs(px-cx)<Ws*.7)continue;const h=Hs*(.3+seeded(i+33)*.3);spr(g,i%2?'pine1':'pine2',px,hy(px)+h*.25,h,{alpha:.85})}
-}
+function buildStory(){const portrait=H/W>.9,Hs=portrait?W*.44:Math.min(H*.4,W*.22),Ws=Hs*1.554,gy=H*.87;
+  SL={portrait,Ws,Hs,gy,top:gy-Hs,L:cx-Ws/2,R:cx+Ws/2};storyBg=1}
+const STILL=['mary','joseph','manger'];
 const hopY=(id,t)=>{const s=hops[id];if(s===undefined)return 0;const p=(t-s)/.5;if(p>=1){delete hops[id];return 0}return Math.sin(Math.PI*p)*SL.Hs*.09};
 function drawStory(t){
-  if(!SL||!storyBg)buildStory();
-  const {Ws,Hs,gy,L,R,top,portrait}=SL;storyHits=[];
-  // opening story: 0-4s star glides in · 3-5.5s light falls on the stable · 4-7.5s angel flies in · 6-11s shepherds arrive · 9-18s the kings
+  if(!SL)buildStory();const {Ws,Hs,gy,L,R,top,portrait}=SL;storyHits=[];
+  par.x+=(par.tx-par.x)*.04;par.y+=(par.ty-par.y)*.04;const PX=par.x*W*.04;
+  // opening story: 0-4s star glides in · 3-5.5s light falls on the stable · 4-7.5s angel · 6-11s shepherds · 9-18s kings · ~19s the message
   const T=openedAt===null?0:t-openedAt,seg=(a,b)=>Math.min(1,Math.max(0,(T-a)/(b-a))),eo=p=>1-Math.pow(1-p,3);
+  if(openedAt!==null&&T>19.5&&!msgShown){msgShown=true;showMessage()}
   const zoom=1+.07*(1-eo(seg(0,10)));x.save();x.translate(cx,gy*.75);x.scale(zoom,zoom);x.translate(-cx,-gy*.75);
-  x.fillStyle=sky;x.fillRect(0,0,W,H);
-  x.fillStyle='#fff';for(const s of stars){x.globalAlpha=.35+.5*Math.sin(t*1.3+s.p)**2;x.fillRect(s.x*W,s.y*H,s.r,s.r)}
-  x.globalAlpha=.45+.15*Math.sin(t*.25);x.globalCompositeOperation='lighter';x.drawImage(aur,Math.sin(t*.05)*W*.04-W*.06,0,W*1.12,H);x.globalCompositeOperation='source-over';x.globalAlpha=1;
-  // star + a faint beam down onto the stable
-  const scy=top-Hs*.36;x.globalCompositeOperation='lighter';
-  const lit=eo(seg(3,5.5)),ba=(.05+.025*Math.sin(t*.7)+starPulse*.05)*lit,bg=x.createLinearGradient(0,scy,0,gy);bg.addColorStop(0,`rgba(255,230,160,${ba})`);bg.addColorStop(1,'rgba(255,230,160,0)');
-  x.fillStyle=bg;x.beginPath();x.moveTo(cx-Hs*.01,scy);x.lineTo(cx+Hs*.01,scy);x.lineTo(cx+Ws*.24,gy);x.lineTo(cx-Ws*.24,gy);x.fill();x.globalCompositeOperation='source-over';
-  const pS=eo(seg(0,4)),stx=cx+(W*.6)*(1-pS),sty=scy-H*.25*Math.sin(Math.PI*(1-pS)*.5)*(1-pS);
+  x.fillStyle='#0b1430';x.fillRect(0,0,W,H);layer('sky',.1);
+  x.globalCompositeOperation='lighter';
+  for(const st of stars){const a=Math.pow(Math.max(0,Math.sin(t*1.1+st.p*3)),6);if(a<.05)continue;const sx=st.x*W,sy=st.y*H*.8,r=st.r*3*a+1;
+    x.strokeStyle=`rgba(255,250,235,${a*.9})`;x.lineWidth=1;x.beginPath();x.moveTo(sx-r,sy);x.lineTo(sx+r,sy);x.moveTo(sx,sy-r);x.lineTo(sx,sy+r);x.stroke()}
+  x.globalCompositeOperation='source-over';
+  const scy=top-Hs*(portrait?.75:.3),scx=cx+par.x*W*.012,pS=eo(seg(0,4)),stx=scx+(W*.6)*(1-pS),sty=scy-H*.25*Math.sin(Math.PI*(1-pS)*.5)*(1-pS);
   if(pS<1&&openedAt!==null&&Math.random()<.7)burst(stx,sty,2,['#fff6e0','#ffe9b0'],.6);
-  bethlehemStar(stx,sty,Hs*.42*(.35+.65*pS),t);
-  x.drawImage(storyBg,0,0,W,H);
-  const gg=x.createLinearGradient(0,gy-Hs*.15,0,H);gg.addColorStop(0,'#eef4ff');gg.addColorStop(1,'#9fb3da');x.fillStyle=gg;
-  x.beginPath();x.moveTo(0,gy-Hs*.02);x.quadraticCurveTo(cx,gy-Hs*.16,W,gy-Hs*.02);x.lineTo(W,H);x.lineTo(0,H);x.fill();
-  const wp=x.createRadialGradient(cx,gy-Hs*.05,0,cx,gy-Hs*.05,Ws*1.05);wp.addColorStop(0,`rgba(255,190,100,${(.36+pulse*.08)*(.25+.75*lit)})`);wp.addColorStop(1,'rgba(255,190,100,0)');
-  x.fillStyle=wp;x.beginPath();x.ellipse(cx,gy-Hs*.05,Ws*1.05,Hs*.32,0,0,7);x.fill();
-  for(const g of glints){const a=Math.sin(t*2+g.p*3);if(a<.75)continue;const gx=g.x*W,gy2=gy+(H-gy)*(.1+g.y*.8),r=(a-.75)*10;
-    x.strokeStyle=`rgba(255,255,255,${(a-.75)*3})`;x.lineWidth=1;x.beginPath();x.moveTo(gx-r,gy2);x.lineTo(gx+r,gy2);x.moveTo(gx,gy2-r);x.lineTo(gx,gy2+r);x.stroke()}
+  bethlehemStar(stx,sty,Hs*(portrait?.48:.38)*(.35+.65*pS),t);
+  layer('mountains',.3);layer('village',.55);layer('ground',.8);
+  // beam of light and the warm pool around the stable
+  const lit=eo(seg(3,5.5)),ba=(.05+.025*Math.sin(t*.7)+starPulse*.05)*lit;x.globalCompositeOperation='lighter';
+  const bg=x.createLinearGradient(0,scy,0,gy);bg.addColorStop(0,`rgba(255,230,160,${ba})`);bg.addColorStop(1,'rgba(255,230,160,0)');
+  x.fillStyle=bg;x.beginPath();x.moveTo(scx-Hs*.01,scy);x.lineTo(scx+Hs*.01,scy);x.lineTo(cx+PX+Ws*.26,gy);x.lineTo(cx+PX-Ws*.26,gy);x.fill();
+  const wp=x.createRadialGradient(cx+PX,gy-Hs*.05,0,cx+PX,gy-Hs*.05,Ws*1.1);wp.addColorStop(0,`rgba(255,190,100,${(.3+pulse*.08)*(.25+.75*lit)})`);wp.addColorStop(1,'rgba(255,190,100,0)');
+  x.fillStyle=wp;x.beginPath();x.ellipse(cx+PX,gy-Hs*.05,Ws*1.1,Hs*.32,0,0,7);x.fill();x.globalCompositeOperation='source-over';
   const fl=n=>.7+.3*Math.sin(t*9+n)*Math.sin(t*5.3+n*2);
   const glowAt=(gx,gy2,r,a)=>{x.globalCompositeOperation='lighter';const g=x.createRadialGradient(gx,gy2,0,gx,gy2,r);g.addColorStop(0,`rgba(255,185,90,${a})`);g.addColorStop(1,'rgba(255,185,90,0)');x.fillStyle=g;x.fillRect(gx-r,gy2-r,r*2,r*2);x.globalCompositeOperation='source-over'};
-  // the kings and their camel walk in after the card opens; everyone faces the stable
-  const k=seg(9,18),walk=(1-(1-Math.pow(1-k,3)))*-W*.6,bob=k<1?Math.abs(Math.sin(t*5))*Hs*.018:0;
-  const cast=[ // [id, sprite, x, base, height, options] — drawn back to front
-    ['camel','camel',L-Hs*.98+walk,gy-Hs*.1,Hs*.8,{flip:1,warm:'r',alpha:.88,lift:bob*.6}],
-    ['sheepB','sheep1',R+Hs*1.12,gy-Hs*.05,Hs*.21,{flip:1,warm:'l',alpha:.9}],
-    ['boy','boy',R+Hs*.58,gy-Hs*.01,Hs*.52,{flip:1,warm:'l'}],
-    ['kings','kings',L-Hs*.42+walk,gy+Hs*.03,Hs*.74,{flip:1,warm:'r',lift:bob}],
-    ['shepherd','shepherd',R+Hs*.26,gy+Hs*.04,Hs*.7,{flip:1,warm:'l'}],
-    ['kneeler','kneeler',R+Hs*.84,gy+Hs*.13,Hs*.52,{flip:1,warm:'l'}],
-    ['sheepA','sheep2',L-Hs*.02,gy+Hs*.15,Hs*.24,{warm:'r'}],
-    ['sheepC','sheep1',R+Hs*.02,gy+Hs*.17,Hs*.25,{flip:1,warm:'l'}]];
-  const pSh=eo(seg(6,11)),shOff=(1-pSh)*W*.65,shBob=pSh<1?Math.abs(Math.sin(t*5.5))*Hs*.018:0;
-  for(const c of cast)if(['sheepB','boy','shepherd','kneeler','sheepC'].includes(c[0])){c[2]+=shOff;c[5].lift=(c[5].lift||0)+shBob}
-  const drawCast=pred=>cast.filter(pred).forEach(([id,n,px,base,h,o])=>{o.lift=(o.lift||0)+hopY(id,t);const r=fig(n,px,base,h,o);if(r)storyHits.push([id,r])});
-  drawCast(c=>c[3]<gy-Hs*.02);
-  // stable, holy family inside, lanterns aglow
-  spr(x,'stable',cx,gy+Hs*.03,Hs);
-  glowAt(L+Ws*.275,top+Hs*.53,Hs*.12,.45*fl(1)*lit);glowAt(L+Ws*.738,top+Hs*.53,Hs*.12,.45*fl(2)*lit);
-  const hf=spr(x,'holyfamily',cx+Ws*.02,gy-Hs*.06,Hs*.6);if(hf)glowAt(hf.x+hf.w*.58,hf.y+hf.h*.58,Hs*.16,(.22+.18*pulse)*lit);
-  drawCast(c=>c[3]>=gy-Hs*.02);
-  const kn=cast[5];glowAt(kn[2]-Hs*.15,kn[3]-Hs*.2-hopY('kneeler',t),Hs*.1,.4*fl(3));
-  // the herald angel floats beside the star, facing it; sparkles from the trumpet on the beat
-  const pA=eo(seg(4,7.5)),ah=Hs*.5,ax0=portrait?cx+Ws*.3:R+Hs*.42,ay0=top-Hs*.02+Math.sin(t*1.2)*Hs*.035,
+  // who walks when
+  const k=seg(9,18),kWalk=k>0&&k<1,kOff=(1-eo(k))*-W*.6,kBob=kWalk?Math.abs(Math.sin(t*6))*Hs*.015:0,wf=1+Math.floor(t*7)%6;
+  const pSh=eo(seg(6,11)),shOff=(1-pSh)*W*.65,shBob=pSh>0&&pSh<1?Math.abs(Math.sin(t*5.5))*Hs*.018:0;
+  const sL=L+PX,sR=R+PX,sC=cx+PX;
+  const back=[['camel',kWalk?'camelwalk_'+wf:'camelwalk_1',sL-Hs*1.06+kOff,gy-Hs*.07,Hs*.72,{warm:'r',alpha:.92}],
+              ['boy','boy',sR+Hs*.52+shOff,gy-Hs*.02,Hs*.5,{warm:'l',lift:shBob}]];
+  const inside=[['donkey','donkey',sC-Ws*.36,gy-Hs*.09,Hs*.36,{warm:'none',shadow:false}],['ox','ox',sC+Ws*.37,gy-Hs*.07,Hs*.24,{warm:'none',shadow:false}],
+                ['joseph','joseph',sC-Ws*.17,gy-Hs*.07,Hs*.6,{flip:1,warm:'none',shadow:false}],['manger','manger',sC+Ws*.02,gy-Hs*.06,Hs*.2,{warm:'none',shadow:false}],
+                ['mary','mary',sC+Ws*.2,gy-Hs*.055,Hs*.42,{warm:'none',shadow:false}]];
+  const front=[['king3','king3',sL-Hs*.85+kOff,gy-Hs*.01,Hs*.68,{warm:'r',lift:kBob,rot:kWalk?Math.sin(t*6)*.015:0}],
+               ['king2','king2',sL-Hs*.55+kOff,gy+Hs*.025,Hs*.69,{warm:'r',lift:kBob*.8,rot:kWalk?Math.sin(t*6+1)*.015:0}],
+               ['king1',kWalk?'kingwalk_'+wf:'kingwalk_1',sL-Hs*.22+kOff,gy+Hs*.05,Hs*.7,{warm:'r'}],
+               ['shepherd','shepherd',sR+Hs*.2+shOff,gy+Hs*.02,Hs*.68,{warm:'l',lift:shBob}],
+               ['kneeler','kneeler',sR+Hs*.85+shOff,gy+Hs*.1,Hs*.46,{warm:'l'}],
+               ['sheep1','sheep_stand',sR+Hs*1.18+shOff,gy+Hs*.0,Hs*.21,{warm:'l',lift:shBob}],
+               ['sheep2','sheep_graze',sL+Ws*.06,gy+Hs*.17,Hs*.19,{warm:'r'}],
+               ['sheep3','sheep_lie',sR+Hs*.02,gy+Hs*.16,Hs*.15,{warm:'l'}]];
+  const draw=list=>list.forEach(([id,n,px,base,h,o])=>{o.lift=(o.lift||0)+hopY(id,t)+(id.startsWith('sheep')?Math.sin(t*1.5+px)*Hs*.003:0);const r=fig(n,px,base,h,o);if(r&&!STILL.includes(id))storyHits.push([id,r])});
+  draw(back);
+  if(ok('stable')){const im=IMG.stable,w=Ws,h=Hs;x.drawImage(im,sC-w/2,gy-h+Hs*.03,w,h)}
+  glowAt(sL+Ws*.29,top+Hs*.42,Hs*.12,.5*fl(1)*lit);glowAt(sL+Ws*.71,top+Hs*.42,Hs*.12,.5*fl(2)*lit);
+  draw(inside);glowAt(sC+Ws*.02,gy-Hs*.17,Hs*.16,(.25+.2*pulse)*lit);
+  draw(front);
+  const kn=front[4];glowAt(kn[2]-Hs*.17,kn[3]-Hs*.24,Hs*.1,.45*fl(3));
+  // the herald angel, wings flapping, sweeps in from the top right
+  const pA=eo(seg(4,7.5)),ah=Hs*.5,ax0=portrait?cx+Ws*.25:sR+Hs*.45,ay0=top-Hs*.12+Math.sin(t*1.2)*Hs*.035,
     ax=ax0+(W-ax0+ah)*(1-pA),ay=ay0-(ay0+ah)*(1-pA)+Math.sin(Math.PI*pA)*Hs*.25*(1-pA);
   if(pA>0&&pA<1&&Math.random()<.6)burst(ax+ah*.3,ay-ah*.4,2,['#fff6e0','#ffe9b0'],.6);
-  if(pA>=1&&!storyFanfare&&openedAt!==null){storyFanfare=true;burst(ax-ah*.45,ay-ah*.62,40,['#ffe9b0','#ffffff','#ffd45a'],3)}
-  const angel=fig('angel',ax,ay,ah,{flip:1,warm:'none',shadow:false,rot:-Math.sin(t*.8)*.04,lift:hopY('angel',t)});
-  if(angel){storyHits.push(['angel',angel]);if(pulse>.97&&noteCount%3===0)burst(angel.x+angel.w*.05,angel.y+angel.h*.38,6,['#ffe9b0','#fff6e0'],1.5)}
-  const mh=Hs*.32;spr(x,'mound',W*.06,H+mh*.25,mh);spr(x,'mound',W*.94,H+mh*.25,mh,{flip:true});
-  const hh=Math.min(W,H)*.09;x.save();x.translate(hh*.7,hh*.95);x.rotate(.5);spr(x,'holly',0,0,hh);x.restore();
-  x.save();x.translate(W-hh*.7,hh*.95);x.rotate(-.5);spr(x,'holly',0,0,hh,{flip:true});x.restore();
+  const angel=fig('angel_'+[1,2,3,2][Math.floor(t*(pA<1?12:7))%4],ax,ay,ah,{warm:'none',shadow:false,rot:Math.sin(t*.8)*.04,lift:hopY('angel',t)});
+  if(angel){storyHits.push(['angel',angel]);if(pulse>.97&&noteCount%3===0)burst(angel.x+angel.w*.05,angel.y+angel.h*.42,6,['#ffe9b0','#fff6e0'],1.5);
+    if(pA>=1&&!storyFanfare&&openedAt!==null){storyFanfare=true;burst(angel.x+angel.w*.05,angel.y+angel.h*.42,40,['#ffe9b0','#ffffff','#ffd45a'],3)}}
   x.restore();
-  // night fades up as the story begins
   const dim=.6*(1-eo(seg(0,4.5)));if(dim>.01){x.fillStyle=`rgba(2,4,16,${dim})`;x.fillRect(0,0,W,H)}
   weather(t)}
-function startStory(){openedAt=performance.now()/1000;storyFanfare=false;
+function startStory(){openedAt=performance.now()/1000;storyFanfare=false;msgShown=false;hideMessage();
   if(SCENE==='story'){document.body.classList.add('intro');clearTimeout(startStory.tm);startStory.tm=setTimeout(()=>document.body.classList.remove('intro'),5200)}}
 function storyClick(px,py){if(SCENE!=='story')return false;const t=performance.now()/1000;
   for(let i=storyHits.length-1;i>=0;i--){const [id,r]=storyHits[i];if(px>=r.x&&px<=r.x+r.w&&py>=r.y&&py<=r.y+r.h){hops[id]=t;burst(px,py,18,['#ffe9b0','#ffffff']);
     if(ac)piano(fx,[67,71,74,76,79][i%5],ac.currentTime,.9,.5);return true}}return false}
+
+/* ---------- the handwritten message on a scroll ---------- */
+const DEFAULT_MSG='May the peace of that holy night fill your home, and the light of the star guide you into a joyful New Year.';
+function showMessage(){const box=$('msgScroll'),tx=$('msgText');box.classList.add('open');document.body.classList.add('msgopen');tx.innerHTML='';
+  const words=(MSG||DEFAULT_MSG).split(/(\s+)/);let i=0;
+  for(const w of words){const s=document.createElement('span');s.textContent=w;s.style.animationDelay=(i*0.11+1.1)+'s';if(w.trim())i++;tx.appendChild(s)}
+  $('msgSign').textContent=FROM?'— '+FROM:'';$('msgSign').style.animationDelay=(i*0.11+1.5)+'s'}
+function hideMessage(){$('msgScroll')?.classList.remove('open');document.body.classList.remove('msgopen')}
 
 function applyScene(sc){const was=SCENE;SCENE=sc;if(sc==='story'&&was!=='story'&&openedAt!==null)startStory();document.body.classList.toggle('nativity',sc==='nativity');
   $('tip').textContent=sc==='story'?'tap the shepherds, sheep, kings or angel · tap the sky for sparkles':sc==='nativity'?'tap the night sky for sparkles · space rings the sleigh bells':'tap the tree to hang an ornament · tap the sky for sparkles · space rings the sleigh bells'}
@@ -604,8 +668,20 @@ c.addEventListener('click',e=>{pl.classList.remove('open');if(storyClick(e.clien
   else{burst(e.clientX,e.clientY,40,['#ffffff','#cfe3ff','#ffe9b0'],4);if(ac)piano(fx,PENT[Math.random()*4|0]+12,ac.currentTime,.8,.35)}});
 addEventListener('keydown',e=>{if(e.code!=='Space'||!ac||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;e.preventDefault();
   for(let i=0;i<8;i++)sleigh(fx,ac.currentTime+i*.055,.12);starPulse=1;burst(cx,treeTop,50,LC,5)});
-$('start').onclick=()=>{document.body.classList.add('opened');startStory();$('start').classList.add('out');setTimeout(()=>$('start').remove(),1000);burst(cx,treeTop,80,LC,6);
-  try{initAudio();ac.resume()}catch(err){$('err').textContent='sound could not start: '+err.message}};
+function sparkDom(el,n=26){const r=el.getBoundingClientRect(),x0=r.left+r.width/2,y0=r.top+r.height/2;
+  for(let i=0;i<n;i++){const d=document.createElement('div');d.className='dspark';d.style.left=x0+'px';d.style.top=y0+'px';document.body.appendChild(d);
+    const a=Math.random()*7,v=40+Math.random()*110;requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.transform=`translate(${Math.cos(a)*v}px,${Math.sin(a)*v}px) scale(.3)`;d.style.opacity=0}));setTimeout(()=>d.remove(),1000)}}
+$('env').onclick=()=>{const e=$('env');if(e.classList.contains('opening'))return;e.classList.add('opening');document.body.classList.add('opened');
+  try{initAudio();ac.resume()}catch(err){$('err').textContent='sound could not start: '+err.message}
+  e.classList.add('flipped');
+  setTimeout(()=>{e.classList.add('crack');sparkDom($('seal'))},1150);
+  setTimeout(()=>e.classList.add('open'),1650);
+  setTimeout(()=>e.classList.add('flapback'),2100);
+  setTimeout(()=>e.classList.add('rise'),2550);
+  setTimeout(()=>{e.classList.add('gone');startStory()},4400);
+  setTimeout(()=>e.remove(),5600)};
+$('msgClose').onclick=e=>{e.stopPropagation();hideMessage()};
+$('msgBtn').onclick=()=>{showMessage();$('msgBtn').blur()};
 
 /* ---------- create yours ---------- */
 const mk=$('make');
