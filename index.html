@@ -649,7 +649,7 @@ const _fit=fit;fit=function(){_fit();buildNativity();SL=null;storyBg=null;CT=nul
 fit();addEventListener('resize',fit);
 
 /* ---------- audio engine: a small synthesised piano, played like a pianist ---------- */
-let ac,out,rev,fx,noise,wave,bus,cur=null,nextAt=0,songIdx=Math.max(0,SONGS.findIndex(s=>s.id===q.get('song'))),played=0,evq=[];
+let ac,out,rev,fx,noise,wave,bus,cur=null,nextAt=0,songIdx=[q.get('song'),'silent-night'].map(k=>SONGS.findIndex(s=>s.id===k)).find(i=>i>=0),played=0,evq=[];
 const PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 const midiOf=n=>PC[n[0]]+(n[1]==='#'?1:0)+12*(+n[n.length-1]+1), hz=m=>440*Math.pow(2,(m-69)/12);
 function initAudio(){
@@ -756,6 +756,7 @@ function playSong(i){if(!ac)return;const now=ac.currentTime,old=bus;old.gain.set
 const pl=$('playlist');
 SONGS.forEach((s,i)=>{const d=document.createElement('div');d.className='song';d.innerHTML='<b>'+(i+1)+'</b>';d.append(s.name);d.onclick=()=>{playSong(i);pl.classList.remove('open')};pl.appendChild(d);
   const o=document.createElement('option');o.value=s.id;o.textContent=s.name;$('fSong').appendChild(o)});
+$('fSong').value='silent-night';
 function showSong(i){[...pl.querySelectorAll('.song')].forEach((d,j)=>d.classList.toggle('on',j===i));$('nowName').textContent=SONGS[i].name;$('now').classList.add('show')}
 $('songsBtn').onclick=()=>pl.classList.toggle('open');
 const instLabel=()=>{$('instBtn').innerHTML=INST==='band'?'🎹<span class="lb"> Piano</span>':'🎺<span class="lb"> Band</span>'};instLabel();
