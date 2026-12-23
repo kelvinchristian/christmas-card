@@ -262,7 +262,13 @@ const SONGS=[
 ];
 
 /* ---------- personalisation from the link: ?to=&from=&msg=&song= ---------- */
-const q=new URLSearchParams(location.search),clip=(s,n)=>(s||'').trim().slice(0,n);
+// links carry the names and message as one scrambled ?c= code, so the address doesn't give the surprise away
+// (scrambled, not encrypted); older readable links (?to=&from=&msg=) still work
+const KEYS=['to','from','msg','song','scene','inst'];
+function packLink(p){let b='';new TextEncoder().encode(KEYS.map(k=>p.get(k)||'').join('\u0001')).forEach((v,i)=>b+=String.fromCharCode(v^(37+i*7&127)));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function readLink(){const p=new URLSearchParams(location.search),c=p.get('c');if(!c)return p;
+  try{const b=atob(c.replace(/-/g,'+').replace(/_/g,'/')),v=new TextDecoder().decode(Uint8Array.from(b,(ch,i)=>ch.charCodeAt(0)^(37+i*7&127))).split('\u0001'),o=new URLSearchParams();KEYS.forEach((k,i)=>{if(v[i])o.set(k,v[i])});return o}catch(e){return p}}
+const q=readLink(),clip=(s,n)=>(s||'').trim().slice(0,n);
 const TO=clip(q.get('to'),40),FROM=clip(q.get('from'),40),MSG=clip(q.get('msg'),140);
 document.title=TO?`Merry Christmas, ${TO}`:'Merry Christmas!';
 [['t1','Merry '],['t2','Christmas'],['tc',TO?', ':'!'],['t3',TO]].forEach(([c,v])=>{if(!v)return;const e=document.createElement('span');e.className=c;e.textContent=v;$('title').appendChild(e)});
@@ -793,7 +799,7 @@ $('msgBtn').onclick=()=>{showMessage();$('msgBtn').blur()};
 /* ---------- create yours ---------- */
 const mk=$('make');
 function link(){const p=new URLSearchParams();for(const[k,id]of[['to','fTo'],['from','fFrom'],['msg','fMsg']]){const v=$(id).value.trim();if(v)p.set(k,v)}
-  p.set('song',$('fSong').value);p.set('scene',$('fScene').value);if($('fInst').value==='band')p.set('inst','band');return location.href.split(/[?#]/)[0]+'?'+p.toString()}
+  p.set('song',$('fSong').value);p.set('scene',$('fScene').value);if($('fInst').value==='band')p.set('inst','band');return location.href.split(/[?#]/)[0]+'?c='+packLink(p)}
 const upd=()=>{$('fLink').value=link();$('copy').textContent='Copy link'};
 ['fTo','fFrom','fMsg','fSong','fScene','fInst'].forEach(id=>$(id).addEventListener('input',upd));
 /* ---------- create yours: who it's for + suggested messages ---------- */
