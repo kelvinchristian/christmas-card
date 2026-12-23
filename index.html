@@ -8,7 +8,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="assets/favicon.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=DM+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
 <style>
 :root{--gold:#f6d38a;--ink:#eef2fb}
 html,body{margin:0;height:100%;overflow:hidden;background:#030612;font-family:'Cormorant Garamond',Georgia,serif;color:var(--ink)}
@@ -143,6 +143,32 @@ body.opened #tip{animation:tipShow 11s 6s both}
 @keyframes ink{to{opacity:1;filter:none}}
 body.msgopen #sub,body.msgopen #from,body.msgopen .divider,body.msgopen #count{opacity:0;transition:opacity .6s}
 #msgClose{position:absolute;top:2%;right:-2%;width:34px;height:34px;border-radius:50%;padding:0;font-size:16px}
+/* classic theme: deep green, cream and gold */
+body.classic{background:#071b18;font-family:'DM Sans',sans-serif}
+body.classic #ui{display:flex;flex-direction:column;align-items:center;top:5vh}
+body.classic #count{order:-1;font-size:clamp(10px,1.1vw,12px);font-weight:700;letter-spacing:.3em;color:#f4d28b;display:flex;align-items:center;gap:12px;padding:0}
+body.classic #count:before,body.classic #count:after{content:"";width:30px;height:1px;background:#b99557}
+body.classic h1{font-family:'Playfair Display',serif;font-weight:500;font-size:min(17vw,13.5vh,124px);line-height:.98;letter-spacing:-.035em;background:none;color:#fff8e9;filter:drop-shadow(0 8px 40px rgba(0,0,0,.45));margin:.12em 0 .1em;padding:0}
+body.classic h1 .t2{display:block;color:#f4d28b;font-style:italic;font-size:.86em;letter-spacing:-.02em}
+body.classic h1 .tc{display:none}
+body.classic h1 .t3{display:block;font-size:.36em;font-style:italic;letter-spacing:0;margin-top:.35em;line-height:1.15}
+body.classic #sub{font-style:normal;font-size:clamp(15px,1.5vw,18px);line-height:1.65;color:#d3dfd5;max-width:560px;margin-top:.5em;text-shadow:none}
+body.classic #from{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(17px,1.8vw,22px);color:#f4d28b;margin-top:.5em;text-shadow:none}
+body.classic .divider{display:none}
+body.classic #sub{text-wrap:balance}
+body.classic.msgopen #ui{opacity:0;animation:none;transition:opacity .5s}
+body.classic .glass{background:rgba(9,38,31,.6);border-color:rgba(244,210,139,.28)}
+body.classic .btn{font-size:14px}
+body.classic .btn.gold{background:#f4d28b;color:#17251d;border-color:#d9bd82}
+body.classic #env{font-family:'Cormorant Garamond',Georgia,serif;background:radial-gradient(ellipse at 50% 40%,rgba(26,73,57,.72),rgba(5,20,17,.96))}
+body.classic #make .card{background:rgba(9,36,30,.94)}
+body.classic #tip{background:rgba(6,24,20,.8)}
+body.classic #msgScroll{width:min(520px,86vw)}
+body.classic #msgScroll img{display:none}
+body.classic #msgScroll .sbox{background:#fff8e9;border-radius:10px;padding:14px;box-sizing:border-box}
+body.classic .stext{position:static;border:1px solid #c9a566;border-radius:5px;padding:46px 34px;font-family:'Playfair Display',serif;font-size:clamp(19px,2.4vw,26px);line-height:1.5;color:#17352b}
+body.classic #msgSign{font-style:italic;font-size:.9em;color:#9b7740}
+body.classic #msgClose{background:#0e3028;top:-12px;right:-12px}
 </style></head><body>
 <canvas id="c"></canvas><div id="vig"></div>
 <div id="ui"><h1 id="title"></h1><div id="sub"></div><div id="from"></div><div class="divider">✦ ❄ ✦</div><div id="count"></div><div id="err"></div></div>
@@ -178,7 +204,7 @@ body.msgopen #sub,body.msgopen #from,body.msgopen .divider,body.msgopen #count{o
   <label>Who is it for?</label><div class="chips" id="relChips"></div>
   <label>Message (optional)<textarea id="fMsg" maxlength="140" placeholder="Write your own, or tap a suggestion below…"></textarea></label>
   <div class="chips sugg" id="msgSugg"></div>
-  <label>Scene<select id="fScene"><option value="story">Storybook nativity</option><option value="nativity">Nativity painting</option><option value="tree">Christmas tree</option></select></label>
+  <label>Scene<select id="fScene"><option value="story">Storybook nativity</option><option value="nativity">Nativity painting</option><option value="tree">Christmas tree</option><option value="classic">Classic · green &amp; gold</option></select></label>
   <label>First song<select id="fSong"></select></label>
   <label>Played by<select id="fInst"><option value="piano">Piano</option><option value="band">Brass band</option></select></label>
   <label>Your link<input id="fLink" readonly></label>
@@ -226,7 +252,8 @@ const SONGS=[
 /* ---------- personalisation from the link: ?to=&from=&msg=&song= ---------- */
 const q=new URLSearchParams(location.search),clip=(s,n)=>(s||'').trim().slice(0,n);
 const TO=clip(q.get('to'),40),FROM=clip(q.get('from'),40),MSG=clip(q.get('msg'),140);
-$('title').textContent=document.title=TO?`Merry Christmas, ${TO}`:'Merry Christmas!';
+document.title=TO?`Merry Christmas, ${TO}`:'Merry Christmas!';
+[['t1','Merry '],['t2','Christmas'],['tc',TO?', ':'!'],['t3',TO]].forEach(([c,v])=>{if(!v)return;const e=document.createElement('span');e.className=c;e.textContent=v;$('title').appendChild(e)});
 $('sub').textContent=MSG||'wishing you a cosy, joyful Christmas';
 $('from').textContent=FROM?`with love from ${FROM}`:'';
 $('envTo').textContent=TO||'for you';$('envFrom').textContent=FROM?`from ${FROM}`:'';$('cardTo').textContent=TO?`dear ${TO}`:'to someone special';$('cardFrom').textContent=FROM?`with love, ${FROM}`:'';
@@ -309,6 +336,8 @@ function weather(t){
   for(const f of flakes){f.y+=f.vy;f.x+=Math.sin(t+f.p)*.35;if(f.y>H)Object.assign(f,newFlake(false));x.moveTo(f.x+f.r,f.y);x.arc(f.x,f.y,f.r,0,7)}x.fill();
   for(const b of bokeh){b.y+=b.vy;b.x+=Math.sin(t*.5+b.p)*.4;if(b.y>H+30){b.y=-30;b.x=Math.random()*W}
     const g=x.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r);g.addColorStop(0,'rgba(255,255,255,.22)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.arc(b.x,b.y,b.r,0,7);x.fill()}
+  drawSparks()}
+function drawSparks(){
   x.globalCompositeOperation='lighter';
   for(let i=sparks.length-1;i>=0;i--){const p=sparks[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.l-=.016;if(p.l<=0){sparks.splice(i,1);continue}
     x.globalAlpha=p.l;x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,1.8,0,7);x.fill()}x.globalAlpha=1;x.globalCompositeOperation='source-over';
@@ -319,6 +348,7 @@ function frame(ms){if(ms-lastF<14){requestAnimationFrame(frame);return}lastF=ms;
     if(e.k==='n'){pulse=1;if(++noteCount%8===0)colShift++}else if(e.k==='b')starPulse=Math.max(starPulse,.7);else showSong(e.i)}
   pulse*=.9;starPulse*=.93;
   if(SCENE==='nativity'){drawNativity(t);requestAnimationFrame(frame);return}
+  if(SCENE==='classic'){drawClassic(t);requestAnimationFrame(frame);return}
   if(SCENE==='story'){drawStory(t);requestAnimationFrame(frame);return}
   // sky, stars, aurora
   x.fillStyle=sky;x.fillRect(0,0,W,H);
@@ -393,7 +423,7 @@ function frame(ms){if(ms-lastF<14){requestAnimationFrame(frame);return}lastF=ms;
   requestAnimationFrame(frame)}
 
 /* ---------- nativity scene: the picture is the backdrop; star, beam, lanterns, manger glow and snow are animated on top ---------- */
-let SCENE=['tree','nativity'].includes(q.get('scene'))?q.get('scene'):'story',nat=null,NT=null;
+let SCENE=['tree','nativity','classic'].includes(q.get('scene'))?q.get('scene'):'story',nat=null,NT=null;
 const NI=new Image();NI.onload=()=>fit();NI.src='assets/nativity.webp';
 const NP=(u,v)=>[NT.ox+u*NT.iw*NT.s,NT.oy+v*NT.ih*NT.s];
 function buildNativity(){nat=null;NT=null;if(!NI.complete||!NI.naturalWidth)return;
@@ -531,15 +561,51 @@ function storyClick(px,py){if(SCENE!=='story')return false;const t=performance.n
 /* ---------- the handwritten message on a scroll ---------- */
 const DEFAULT_MSG='May the peace of that holy night fill your home, and the light of the star guide you into a joyful New Year.';
 function showMessage(){const box=$('msgScroll'),tx=$('msgText');box.classList.add('open');document.body.classList.add('msgopen');tx.innerHTML='';
-  const words=(MSG||DEFAULT_MSG).split(/(\s+)/);let i=0;
+  const words=(MSG||(SCENE==='classic'?CLASSIC_MSG:DEFAULT_MSG)).split(/(\s+)/);let i=0;
   for(const w of words){const s=document.createElement('span');s.textContent=w;s.style.animationDelay=(i*0.11+1.1)+'s';if(w.trim())i++;tx.appendChild(s)}
   $('msgSign').textContent=FROM?'— '+FROM:'';$('msgSign').style.animationDelay=(i*0.11+1.5)+'s'}
 function hideMessage(){$('msgScroll')?.classList.remove('open');document.body.classList.remove('msgopen')}
 
-function applyScene(sc){const was=SCENE;SCENE=sc;if(sc==='story'&&was!=='story'&&openedAt!==null)startStory();document.body.classList.toggle('nativity',sc==='nativity');
+/* ---------- classic theme: green and gold, a folded-paper tree that lights up with the tune ---------- */
+const CLASSIC_SUB='May your home be warm, your table full, and your heart light this Christmas.';
+const CLASSIC_MSG='May the lights of Christmas brighten your path, may kindness find its way to your door, and may the smallest moments become your happiest memories. Peace, joy and good health to you and everyone you love.';
+const confetti=[...Array(60)].map((_,i)=>({x:Math.random(),y:Math.random(),r:1.2+Math.random()*3.6,v:.25+Math.random()*.6,p:Math.random()*6,s:i%2})),cOrns=[];
+const cBalls=[[-.02,.27,0],[.09,.41,1],[-.1,.5,0],[.02,.56,1],[.17,.63,0],[-.18,.72,1],[-.02,.76,0],[.13,.82,1],[.26,.87,0],[-.27,.9,0],[-.09,.92,1]];
+let CT=null,cTick=0;
+const cHW=v=>{let w=0;for(const[a,b,hw]of cTiers)if(v>=a&&v<=b)w=Math.max(w,hw*(v-a)/(b-a));return w};
+const cTiers=[[.4,1,.4],[.24,.75,.31],[.1,.52,.225],[0,.31,.145]];
+function cLayout(){ // the tree takes whatever room the greeting leaves
+  const g=H*(H>W?.87:.9),room=g-($('ui').offsetTop+$('ui').offsetHeight)-H*.075,h=Math.max(H*.16,Math.min(H*.44,room,W*.95));CT={g,h:h*.93,top:g-h}}
+function drawClassic(t){if(!CT||cTick++%20===0)cLayout();const{g:gy,h,top}=CT;
+  const bg=x.createRadialGradient(cx,H*.36,0,cx,H*.36,Math.max(W,H)*.75);bg.addColorStop(0,'#1f523f');bg.addColorStop(.45,'#0e2f27');bg.addColorStop(1,'#071b18');x.fillStyle=bg;x.fillRect(0,0,W,H);
+  x.fillStyle='rgba(255,255,255,.09)';for(let i=22;i<W;i+=43)for(let j=22;j<H*.9;j+=43)x.fillRect(i,j,1.5,1.5);
+  const gl=x.createRadialGradient(cx,top+h*.3,0,cx,top+h*.3,h*1.2);gl.addColorStop(0,`rgba(231,184,91,${.2+starPulse*.1})`);gl.addColorStop(1,'rgba(231,184,91,0)');x.fillStyle=gl;x.fillRect(0,0,W,H);
+  // falling stars and dots
+  for(const f of confetti){f.y+=f.v/H;if(f.y>1.03){f.y=-.03;f.x=Math.random()}const px=f.x*W+Math.sin(t*.6+f.p)*14,py=f.y*H;x.globalAlpha=.3+.35*Math.sin(t*1.4+f.p)**2;x.fillStyle=f.s?'#fff8e9':'#f4d28b';
+    x.beginPath();if(f.s){const r=f.r*1.7,q2=r*.22;x.moveTo(px,py-r);x.quadraticCurveTo(px+q2,py-q2,px+r,py);x.quadraticCurveTo(px+q2,py+q2,px,py+r);x.quadraticCurveTo(px-q2,py+q2,px-r,py);x.quadraticCurveTo(px-q2,py-q2,px,py-r)}else x.arc(px,py,f.r*.6,0,7);x.fill()}x.globalAlpha=1;
+  // soft floor shadow, trunk, then the tree in front of it
+  x.fillStyle='rgba(0,0,0,.28)';x.beginPath();x.ellipse(cx,gy,h*.36,h*.035,0,0,7);x.fill();
+  x.fillStyle='#765039';x.fillRect(cx-h*.045,top+h*.96,h*.09,gy-top-h*.96);x.fillStyle='#5d3e2c';x.fillRect(cx,top+h*.96,h*.045,gy-top-h*.96);
+  for(const[a,b,hw]of cTiers){const y0=top+a*h,y1=top+b*h,w=hw*h,m=y1+h*.03;
+    x.fillStyle='rgba(0,20,14,.3)';x.beginPath();x.moveTo(cx,y0+h*.03);x.lineTo(cx+w,y1+h*.025);x.lineTo(cx,m+h*.025);x.lineTo(cx-w,y1+h*.025);x.fill();
+    let g=x.createLinearGradient(cx-w,0,cx,0);g.addColorStop(0,'#3d8c69');g.addColorStop(1,'#2b7353');x.fillStyle=g;x.beginPath();x.moveTo(cx+.5,y0);x.lineTo(cx-w,y1);x.lineTo(cx+.5,m);x.fill();
+    g=x.createLinearGradient(cx,0,cx+w,0);g.addColorStop(0,'#1c5a42');g.addColorStop(1,'#0f4131');x.fillStyle=g;x.beginPath();x.moveTo(cx,y0);x.lineTo(cx+w,y1);x.lineTo(cx,m);x.fill()}
+  const ball=(px,py,r,col,a)=>{x.globalCompositeOperation='lighter';glow(px,py,col,a*.45,r);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,7);x.fill();x.fillStyle='rgba(255,255,255,.5)';x.beginPath();x.arc(px-r*.3,py-r*.3,r*.25,0,7);x.fill()};
+  cBalls.forEach(([u,v,c],i)=>ball(cx+u*h,top+v*h,h*.021,c?'#d9655a':'#f4d28b',(i+noteCount)%3?.35+.65*pulse:.25));
+  for(const o of cOrns){o.s=Math.min(1,o.s+.07);ball(cx+o.u*h,top+o.v*h,h*.024*Math.sin(o.s*Math.PI/2)+.01,o.c,.4+.5*pulse)}
+  // four-point star
+  const R=h*.095*(1+starPulse*.16+.04*Math.sin(t*2)),sy=top-h*.035,k=R*.2;x.globalCompositeOperation='lighter';glow(cx,sy,'#f8d77d',.35+starPulse*.4,R*.55);x.globalCompositeOperation='source-over';x.globalAlpha=1;
+  x.fillStyle='#ffe3a3';x.beginPath();x.moveTo(cx,sy-R);x.quadraticCurveTo(cx+k,sy-k,cx+R,sy);x.quadraticCurveTo(cx+k,sy+k,cx,sy+R);x.quadraticCurveTo(cx-k,sy+k,cx-R,sy);x.quadraticCurveTo(cx-k,sy-k,cx,sy-R);x.fill();
+  drawSparks()}
+function classicClick(px,py){if(SCENE!=='classic'||!CT)return false;const u=(px-cx)/CT.h,v=(py-CT.top)/CT.h;if(v<.05||v>1||Math.abs(u)>cHW(v))return false;
+  cOrns.push({u,v,s:0,c:['#f4d28b','#d9655a','#fff3d6','#8fc7e8'][cOrns.length%4]});burst(px,py,16,['#f4d28b','#fff8e9']);if(ac)piano(fx,PENT[Math.min(7,v*8|0)],ac.currentTime,1.2,.6);return true}
+
+function applyScene(sc){const was=SCENE;SCENE=sc;if(sc==='story'&&was!=='story'&&openedAt!==null)startStory();document.body.classList.toggle('nativity',sc==='nativity');document.body.classList.toggle('classic',sc==='classic');hideMessage();CT=null;
+  if(sc!=='story')document.body.classList.remove('intro');
+  $('sub').textContent=MSG||(sc==='classic'?CLASSIC_SUB:'wishing you a cosy, joyful Christmas');
   $('tip').textContent=sc==='story'?'tap the shepherds, sheep, kings or angel · tap the sky for sparkles':sc==='nativity'?'tap the night sky for sparkles · space rings the sleigh bells':'tap the tree to hang an ornament · tap the sky for sparkles · space rings the sleigh bells'}
-applyScene(SCENE);const SCENES=['story','nativity','tree'];$('sceneBtn').onclick=()=>{applyScene(SCENES[(SCENES.indexOf(SCENE)+1)%3]);$('sceneBtn').blur()};
-const _fit=fit;fit=function(){_fit();buildNativity();SL=null;storyBg=null};
+applyScene(SCENE);const SCENES=['story','nativity','tree','classic'];$('sceneBtn').onclick=()=>{applyScene(SCENES[(SCENES.indexOf(SCENE)+1)%SCENES.length]);$('sceneBtn').blur()};
+const _fit=fit;fit=function(){_fit();buildNativity();SL=null;storyBg=null;CT=null};
 fit();addEventListener('resize',fit);
 
 /* ---------- audio engine: a small synthesised piano, played like a pianist ---------- */
@@ -662,7 +728,7 @@ function toggle(){if(!ac)return;if(ac.state==='running'){ac.suspend();$('mute').
 $('mute').onclick=()=>{toggle();$('mute').blur()};
 
 const PENT=[79,76,74,71,69,67,64,62];
-c.addEventListener('click',e=>{pl.classList.remove('open');if(storyClick(e.clientX,e.clientY))return;const ry=(e.clientY-treeTop)/th;
+c.addEventListener('click',e=>{pl.classList.remove('open');if(storyClick(e.clientX,e.clientY)||classicClick(e.clientX,e.clientY))return;const ry=(e.clientY-treeTop)/th;
   if(SCENE==='tree'&&ry>.04&&ry<.93&&Math.abs(e.clientX-cx)<treeHW(ry)){orns.push({rx:(e.clientX-cx)/th,ry,c:OC[orns.length%OC.length],s:0});
     burst(e.clientX,e.clientY,16,['#ffd34d','#fff3c4']);if(ac)piano(fx,PENT[Math.min(7,ry*8|0)],ac.currentTime,1.2,.6)}
   else{burst(e.clientX,e.clientY,40,['#ffffff','#cfe3ff','#ffe9b0'],4);if(ac)piano(fx,PENT[Math.random()*4|0]+12,ac.currentTime,.8,.35)}});
